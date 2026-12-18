@@ -15,6 +15,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:none;margin:0 auto;padding:16px}
+.cx th,.cx td{padding:4px 2px;font-size:11.5px}.cx td input{width:100%!important;min-width:44px;padding:3px 2px;font-size:11.5px}.cx th:first-child,.cx td:first-child{white-space:normal;min-width:150px;max-width:190px}
 h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mu);margin:0 0 14px;font-size:13px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button,.btn{border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
@@ -666,7 +667,7 @@ function caixa(){
  <div class="cards"><div class="card"><b>${R(C.te)}</b><span>entradas</span></div><div class="card"><b>${R(C.ts)}</b><span>saídas</span></div><div class="card"><b style="color:var(--${C.res<0?"er":"ok"})">${R(C.res)}</b><span>resultado do mês</span></div><div class="card"><b>${R(C.fin)}</b><span>saldo final</span></div></div>
  <div class="bar"><b>Lançar:</b><select id="xl">${opts}</select><label class="inl">Dia <input id="xd" value="${cxd}" size="2" inputmode="numeric"></label><label class="inl">Valor <input id="xval" size="9" inputmode="decimal" placeholder="0,00"></label><button class="btn" data-xlan="1">Lançar (soma na célula)</button><button class="btn ${cxedit?"on":""}" data-xedit="1">${cxedit?"Concluir edição da estrutura":"Editar estrutura (tirar/adicionar tópicos)"}</button></div>
  ${cxedit?`<div class="bar"><button class="btn" data-xgrp="1">+ Novo grupo de saídas</button><button class="btn" data-xreset="1">${cxd2?"Confirmar: voltar à estrutura original?":"Restaurar estrutura original"}</button></div>`:""}
- <div class="wrap fl"><table><tr><th>Fluxo de caixa ${MES[cxm-1]} ${cxy}</th>${dh}<th>Mês</th></tr>${body}</table></div>
+ <div class="wrap fl cx"><table><tr><th>Fluxo de caixa ${MES[cxm-1]} ${cxy}</th>${dh}<th>Mês</th></tr>${body}</table></div>
  <p class="note">Lance as entradas e saídas dia a dia, como na planilha. O saldo inicial do mês vem do saldo final do mês anterior (digite no dia 1 para fixar). O DRE puxa daqui os totais do mês: a receita bruta é o total de Entradas e cada linha de custo entra na linha de mesmo nome do DRE.</p>`}
 let cxd2=false,dragX=null;
 function cxMove(a,b){const X=cxInit(),find=id=>{let i=X.rows.in.findIndex(x=>x.id==id);if(i>=0)return{t:"in",arr:X.rows.in,i};i=X.rows.out.findIndex(x=>x.id==id);if(i>=0)return{t:"g",arr:X.rows.out,i};for(const g of X.rows.out){i=g.ln.findIndex(x=>x.id==id);if(i>=0)return{t:"l",arr:g.ln,i,g}}return null};
