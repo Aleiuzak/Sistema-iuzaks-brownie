@@ -145,7 +145,7 @@ function fichas(){
  const ln=(w,arr)=>arr.map((l,i)=>{const x=(w=="L"?imap:emap)[l[0]],u=w=="L"?(x&&x.u=="un"?"un":"kg"):"un",cs=x?(w=="L"?l[1]*insE(x,0):l[1]*x.v/x.c):0;
   return `<div class="ln"><input list="${w=="L"?"dli":"dle"}" data-a="ln" data-w="${w}" data-i="${i}" data-x="0" value="${E_(l[0])}" ${x?"":'style="border-color:var(--er)"'}><input data-a="ln" data-w="${w}" data-i="${i}" data-x="1" value="${l[1]}" inputmode="decimal"><span class="u">${u} · ${R(cs)}${w=="L"&&x&&x.u=="un"?` · <input data-a="pu" data-i="${i}" value="${x.pu||""}" placeholder="g/un" style="width:56px" inputmode="decimal"> g/un = ${((x.pu||0)*l[1]/1000).toFixed(3).replace(".",",")} kg`:""}</span><button class="btn" data-a="rm" data-w="${w}" data-i="${i}">×</button></div>`}).join("");
  const used=S.ins.some(x=>x.l&&x.l.f==f.id);
- v4.innerHTML=`<div class="bar"><select id="fs"><optgroup label="Produtos finais">${g("p")}</optgroup><optgroup label="Bases (massas e recheios)">${g("b")}</optgroup></select><button class="btn" data-a="new" data-tp="p">+ Novo produto</button><button class="btn" data-a="new" data-tp="b">+ Nova base</button></div>
+ v4.innerHTML=`<div class="bar"><select id="fs"><optgroup label="Produtos finais">${g("p")}</optgroup><optgroup label="Bases (massas e recheios)">${g("b")}</optgroup></select><button class="btn" data-a="new" data-tp="p">+ Novo produto</button><button class="btn" data-a="new" data-tp="b">+ Nova base</button><button class="btn" data-a="del" style="border-color:var(--er);color:var(--er)">Excluir ficha</button></div>
  <datalist id="dli">${S.ins.map(x=>`<option value="${E_(x.n)}">`).join("")}</datalist><datalist id="dle">${S.emb.map(x=>`<option value="${E_(x.n)}">`).join("")}</datalist>
  <div class="grid"><div class="box"><h2>${f.tp=="p"?"Produto final":"Base"} · ficha ${f.id}</h2>
  <label>Nome<input data-a="m" data-k="n" value="${E_(f.n)}" style="width:190px;text-align:left"></label>
@@ -178,6 +178,15 @@ v4.onclick=e=>{const t=e.target.closest("[data-a]");if(!t)return;const d=t.datas
  else if(d.a=="add")f[d.w].push(["",0]);
  else if(d.a=="new"){const id=Math.max(...S.f.map(x=>x.id))+1;S.f.push({id,n:d.tp=="p"?"Novo produto":"Nova base",cat:"",ru:1,t:0,dp:0,L:[],E:[],tp:d.tp,...(d.tp=="p"?{pr:{B:null,D:null,I:null,N:null,K:null},ch:["B"]}:{})});fid=id}
  else if(d.a=="use")S.ins.push({n:f.n,u:"g",c:1000,d:0,m:1,l:{f:f.id,k:"g"}});
+ else if(d.a=="del"){
+  const cbs=S.f.filter(x=>x.id!=f.id&&x.cb&&x.cb.some(([id])=>id==f.id)).map(x=>x.n);
+  const li=S.ins.filter(x=>x.l&&x.l.f==f.id).map(x=>x.n);
+  const usa=S.f.filter(x=>x.id!=f.id&&(x.L||[]).some(l=>li.includes(l[0]))).map(x=>x.n);
+  const np=(S.ped||[]).filter(o=>(o.it||[]).some(i=>+i.id==f.id)).length;
+  if(cbs.length||usa.length||np){const m=[];if(cbs.length)m.push("está nos combos: "+cbs.join(", "));if(usa.length)m.push("é ingrediente das fichas: "+usa.join(", "));if(np)m.push("aparece em "+np+" pedido(s) lançado(s) no Controle de pedidos");alert(`Não dá para excluir "${f.n}" porque ela ${m.join("; e ")}.\n\nTire ela desses lugares primeiro. Se ela tem pedidos, não exclua: o histórico de vendas e custos depende dela. Para parar de vender, desmarque os canais em "Onde vende".`);return}
+  const temV=(f.v||[]).some(n=>Number(n)>0);
+  if(!confirm(`Excluir a ficha "${f.n}"?\n\n${temV?"Ela tem vendas lançadas no Fluxo de vendas, que vão sair do relatório.\n\n":""}Isso não pode ser desfeito pelo app. Se quiser garantia, clique antes em "Backup" no topo.`))return;
+  S.f=S.f.filter(x=>x.id!=f.id);S.ins=S.ins.filter(x=>!(x.l&&x.l.f==f.id));Object.values(S.fl||{}).forEach(F=>{F.order=(F.order||[]).filter(x=>x!=f.id);if(F.seen)F.seen=F.seen.filter(x=>x!=f.id)});fid=null}
  else return;
  save();fichas()};
 function insumos(){
