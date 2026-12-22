@@ -40,7 +40,7 @@ td input{width:76px;text-align:right;padding:4px 6px}
 label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;font-size:14px}
 label input{width:100px;text-align:right}
 .note{color:var(--mu);font-size:12px;margin-top:8px}
-.inl{display:inline-flex;align-items:center;gap:6px;margin:0}.inl input{width:60px;text-align:right;padding:4px 6px}.ln{display:grid;grid-template-columns:1fr 90px 130px 34px;gap:6px;margin:4px 0;align-items:center}.ln input{width:100%;text-align:left}.ln input:nth-child(2){text-align:right}.u{color:var(--mu);font-size:12px}th.g{text-align:center;border-left:1px solid var(--bd)}.fl td:first-child,.fl th:first-child{position:sticky;left:0;background:var(--sf);z-index:1}.fl td input{width:54px;padding:4px}.fl td{padding:5px 6px}.mv{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:4px;padding:0 5px;margin:0 1px;cursor:pointer;font-size:11px}.mv:disabled{opacity:.3;cursor:default}.dh{cursor:grab;color:var(--mu);margin-right:4px}.btn.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}.link{background:none;border:0;color:var(--ac);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+.inl{display:inline-flex;align-items:center;gap:6px;margin:0}.inl input{width:60px;text-align:right;padding:4px 6px}.ln{display:grid;grid-template-columns:1fr 90px 130px 34px;gap:6px;margin:4px 0;align-items:center}.ln input{width:100%;text-align:left}.ln input:nth-child(2){text-align:right}.ps{position:relative;min-width:0}.psl{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);max-height:min(320px,45vh);overflow-y:auto;background:var(--sf);border:1px solid var(--ac);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.35);padding:4px}.psl[hidden]{display:none}.pso{padding:9px 10px;border-radius:7px;cursor:pointer}.pso.on,.pso:hover{background:var(--pk2)}.pso.nx{color:var(--mu);cursor:default;background:none}@media(max-width:640px){#pedBox .ln{grid-template-columns:80px 1fr 38px;margin:0 0 12px}#pedBox .ln>:first-child{grid-column:1/-1}}.u{color:var(--mu);font-size:12px}th.g{text-align:center;border-left:1px solid var(--bd)}.fl td:first-child,.fl th:first-child{position:sticky;left:0;background:var(--sf);z-index:1}.fl td input{width:54px;padding:4px}.fl td{padding:5px 6px}.mv{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:4px;padding:0 5px;margin:0 1px;cursor:pointer;font-size:11px}.mv:disabled{opacity:.3;cursor:default}.dh{cursor:grab;color:var(--mu);margin-right:4px}.btn.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}.link{background:none;border:0;color:var(--ac);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
 
 .top{display:flex;align-items:center;gap:14px;background:#4d2612;color:#fff;border-radius:16px;padding:12px 18px;margin:0 0 14px;border-bottom:4px solid #fc8fa3;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .top img{width:66px;height:66px;object-fit:contain;flex:none;background:#fbf3ee;border-radius:50%;padding:5px}
@@ -420,7 +420,7 @@ function pedResH(op,c){const ng=v=>R(v>0.004?-v:0),df=op.co>0?+(c.br-c.desc-c.co
 const pedInfo=(op,c)=>[(op.it||[]).map(l=>{const f=fmap[l.id],k=f?fcost(f):{ing:0,emb:0};return "un · custo "+R(f?l.q*(k.ing+k.emb):0)+" · preço "+R(f?(l.q||0)*pxo(f,c.ch):0)}),(op.em||[]).map(l=>{const e=emap[l.n];return "un · "+R(e?(l.q||0)*e.v/e.c:0)})];
 function pedEdH(op){
  const c=pcalc(op),inf=pedInfo(op,c),ina=(k,ov,auto)=>{const set=ov!=null&&ov!=="";return `<input data-pf="${k}" value="${fvl(ov,auto)}" inputmode="decimal" style="width:84px${set?";border-color:var(--ac)":""}" title="${set?"Valor digitado por você. Apague para voltar ao automático.":"Automático"}">`};
- const it=(op.it||[]).map((l,i)=>`<div class="ln"><select data-pit="${i}" data-pk="id"><option value="">Produto…</option>${S.f.filter(x=>x.tp=="p").map(x=>`<option value="${x.id}" ${x.id==l.id?"selected":""}>${x.n}</option>`).join("")}</select><input data-pit="${i}" data-pk="q" value="${l.q||""}" inputmode="decimal"><span class="u" data-lnu="it">${inf[0][i]}</span><button class="btn" data-pa="rmit" data-i="${i}">×</button></div>`).join("");
+ const it=(op.it||[]).map((l,i)=>`<div class="ln"><div class="ps"><input data-ps="${i}" value="${fmap[l.id]?E_(fmap[l.id].n):""}" placeholder="Digite para buscar o produto…" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-label="Produto"><div class="psl" role="listbox" hidden></div></div><input data-pit="${i}" data-pk="q" value="${l.q||""}" inputmode="decimal"><span class="u" data-lnu="it">${inf[0][i]}</span><button class="btn" data-pa="rmit" data-i="${i}">×</button></div>`).join("");
  const em=(op.em||[]).map((l,i)=>{const e=emap[l.n];return `<div class="ln"><input list="dlpe" data-pem="${i}" data-pk="n" value="${E_(l.n)}" ${e||!l.n?"":'style="border-color:var(--er)"'}><input data-pem="${i}" data-pk="q" value="${l.q||""}" inputmode="decimal"><span class="u" data-lnu="em">${inf[1][i]}</span><button class="btn" data-pa="rmem" data-i="${i}">×</button></div>`}).join("");
  return `<div class="box" style="margin-top:12px" id="pedBox"><h2>Pedido de ${op.d?op.d.split("-").reverse().join("/"):"–"} · ${ORIG[op.o].n}</h2>
  <div class="bar"><label class="inl">Data <input type="date" data-pf="d" value="${op.d||""}" style="width:140px;text-align:left"></label><label class="inl">Origem <select data-pf="o">${ORIGK.map(k=>`<option value="${k}" ${op.o==k?"selected":""}>${ORIG[k].n}</option>`).join("")}</select></label><label class="inl">Nº / cliente <input data-pf="cli" value="${E_(op.cli||"")}" style="width:140px;text-align:left"></label></div>
@@ -453,7 +453,7 @@ function pedCk(e){const b=e.target.closest("[data-pa]");if(!b)return false;const
  else if(d.pa=="addit"&&o)o.it.push({id:0,q:1});else if(d.pa=="addem"&&o)o.em.push({n:"",q:1});
  else if(d.pa=="rmit"&&o)o.it.splice(+d.i,1);else if(d.pa=="rmem"&&o)o.em.splice(+d.i,1);
  else return true;
- save();ctrl();return true}
+ save();ctrl();if(d.pa=="addit"){const a=v8.querySelectorAll("[data-ps]"),u=a[a.length-1];if(u)u.focus()}return true}
 function pedTopH(X){
  const {yl,L,T,lbl}=X,ms=MES.map((_,m)=>pagg(yl.filter(o=>+pdt(o).slice(5,7)-1==m))),Y=pagg(yl),mrow=(n,fn,fm)=>`<tr><td>${n}</td>${[...ms,Y].map(t=>`<td>${t.n?fm(fn(t)):"–"}</td>`).join("")}</tr>`;
  const byO=ORIGK.map(k=>({k,T:pagg(L.filter(o=>o.o==k))})).filter(r=>r.T.n).sort((a,b)=>b.T.cob-a.T.cob),bar=p=>`<div style="background:var(--bd);border-radius:6px;height:8px;min-width:80px"><div style="width:${Math.max(0,Math.min(100,p*100))}%;background:var(--ac);height:8px;border-radius:6px"></div></div>`;
@@ -477,6 +477,22 @@ function ctrl(){const X=pedX(),op=X.yl.find(o=>o.id==po);
  ${pedCtlH()}<div id="pedEd">${op?pedEdH(op):""}</div><div id="pedList">${pedListH(X)}</div><div id="pedTop">${pedTopH(X)}</div>${pyr==2026?impH():""}`}
 v8.onchange=e=>{const t=e.target;if(t.dataset.pyr){pyr=+t.value;pmi=pyr==cy?new Date().getMonth():-1;po=null;return ctrl()}pedCh(e)};
 v8.onclick=e=>{const b=e.target.closest("[data-pmi]");if(b){pmi=+b.dataset.pmi;return ctrl()}pedCk(e)};
+{const it=t=>{const o=(S.ped||[]).find(x=>x.id==po);return o&&o.it[+t.dataset.ps]},bx=t=>t.nextElementSibling,ps=e=>e.target.dataset&&e.target.dataset.ps!==undefined?e.target:null,
+ nome=t=>{const l=it(t),f=l&&fmap[l.id];return f?f.n:""},
+ shut=t=>{bx(t).hidden=true;t.setAttribute("aria-expanded","false");t.value=nome(t);t._q=0},
+ hi=(b,k)=>{const a=[...b.querySelectorAll("[data-pid]")];if(!a.length)return;k=(k+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle("on",i==k));const x=a[k];if(x.offsetTop<b.scrollTop)b.scrollTop=x.offsetTop-4;else if(x.offsetTop+x.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=x.offsetTop+x.offsetHeight-b.clientHeight+4},
+ show=(t,q)=>{const b=bx(t),l=it(t),w=String(q).split(/\s+/).map(nzs).filter(Boolean),L=S.f.filter(x=>x.tp=="p").map(f=>({f,k:nzs(f.n)})).filter(x=>w.every(y=>x.k.includes(y)));if(w.length)L.sort((a,c)=>c.k.startsWith(w[0])-a.k.startsWith(w[0]));
+  b.innerHTML=L.length?L.map(x=>`<div class="pso" role="option" data-pid="${x.f.id}">${E_(x.f.n)}</div>`).join(""):'<div class="pso nx">Nenhum produto com esse nome.</div>';b.hidden=false;b.scrollTop=0;t.setAttribute("aria-expanded","true");hi(b,w.length?0:Math.max(0,L.findIndex(x=>l&&x.f.id==l.id)))},
+ pick=(t,id)=>{const o=(S.ped||[]).find(x=>x.id==po),l=it(t);if(!l)return;if(l.id!=+id){l.id=+id;o.tc=null;o.tp=null;save();pedLive(t)}shut(t);const q=v8.querySelector(`input[data-pit="${t.dataset.ps}"][data-pk="q"]`);if(q){q.focus();q.select()}};
+v8.addEventListener("focusin",e=>{const t=ps(e);if(t){t.select();show(t,"")}});
+v8.addEventListener("focusout",e=>{const t=ps(e);if(t)shut(t)});
+v8.addEventListener("input",e=>{const t=ps(e);if(t){t._q=1;show(t,t.value)}});
+v8.addEventListener("mousedown",e=>{if(e.target.closest(".psl"))e.preventDefault()});
+v8.addEventListener("click",e=>{const p=e.target.closest(".psl [data-pid]");if(p)return pick(p.closest(".ps").querySelector("input"),p.dataset.pid);const t=ps(e);if(t&&bx(t).hidden)show(t,"")});
+v8.addEventListener("keydown",e=>{const t=ps(e);if(!t)return;const b=bx(t),a=[...b.querySelectorAll("[data-pid]")],k=a.findIndex(x=>x.classList.contains("on"));
+ if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(b.hidden)show(t,"");else hi(b,k+(e.key=="ArrowDown"?1:-1))}
+ else if(e.key=="Enter"||(e.key=="Tab"&&t._q&&t.value.trim())){if(!b.hidden&&a[k]){e.preventDefault();pick(t,a[k].dataset.pid)}}
+ else if(e.key=="Escape"){shut(t);t.select()}})}
 let cid=null,cbq="";
 const isCb=f=>f&&f.cb;
 const sepP=(c,ch)=>{const p=c.pr[ch]??(ch=="D"?c.pr.B:null);return p!=null&&p>0?p:(()=>{const o=calc(c,ch).id;return isFinite(o)?o:0})()};
