@@ -83,6 +83,8 @@ input:focus,select:focus{outline:2px solid var(--pk);outline-offset:0;border-col
 @media(max-width:600px){.top .acts{margin-left:0;width:100%}}
 .pst{border:0;border-radius:99px;padding:5px 11px;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;vertical-align:middle}
 .pst.co{background:#cdeed8;color:#14572f}.pst.pe{background:#ffe58a;color:#5c4300}
+.xad{border:1px solid currentColor;background:transparent;color:inherit;border-radius:7px;min-width:26px;min-height:24px;padding:0 6px;margin-left:4px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;vertical-align:middle}
+.xadr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;left:10px;width:max-content;max-width:min(80vw,620px)}.wrap.cx td .xadr input{width:260px!important;text-align:left;font-size:14px;padding:7px 9px}
 </style><script>
 (function(){function bar(m){try{if(document.getElementById("errbar"))return;var d=document.createElement("div");d.id="errbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff3f0;color:#7a1410;border:2px solid #b3261e;border-radius:12px;padding:12px;font:14px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25)";d.innerHTML='<b>Algo impediu a tela de carregar.</b><br><span style="font-size:12px;word-break:break-all">'+String(m).replace(/[<>&]/g,"")+'</span><br><button id="eb1" style="margin:8px 6px 0 0;padding:6px 12px">Limpar dados deste navegador e recarregar</button><button id="eb2" style="margin-top:8px;padding:6px 12px">Só recarregar</button>';document.body.appendChild(d);document.getElementById("eb1").onclick=function(){try{localStorage.clear()}catch(e){}location.reload()};document.getElementById("eb2").onclick=function(){location.reload()}}catch(e){}}
 window.addEventListener("error",function(e){bar((e.message||"erro")+(e.lineno?" (linha "+e.lineno+")":""))});
@@ -114,6 +116,7 @@ if(!S.m9){S.m9=1;if(S.cfg.c.I&&S.cfg.c.I.par===undefined)S.cfg.c.I.par=1}
 if(!S.m24){S.m24=1;D.fich.forEach(d=>{if(d.v===undefined)return;let f=S.f.find(x=>x.id==d.id);if(!f){f=JSON.parse(JSON.stringify(d));S.f.push(f)}else f.v=d.v.slice()})}
 if(S.fl&&S.fl[2026]&&S.fl[2026].order&&!S.fl[2026].order.includes(199)&&!S.m24b){S.m24b=1;S.fl[2026].order.push(199)}
 if(!S.m25){S.m25=1;S.ins.forEach(x=>{if(!x.pu){if(x.n=="Kinder Bueno")x.pu=43;if(x.n=="KitKat")x.pu=41.5}})}
+if(!S.m27){S.m27=1;if(S.cx&&S.cx.rows)S.cx.rows.in.forEach(r=>{if(/^\s*cart[aã]o de cr[eé]dito\s*$/i.test(r.n))r.n="Infinity Pay"})}
 if(!S.m26){S.m26=1;const fx=a=>a.forEach(x=>{if(x.n=="Metelizada Branca")x.n="Metalizada Branca"});fx(S.emb);S.f.forEach(f=>f.E.forEach(l=>{if(l[0]=="Metelizada Branca")l[0]="Metalizada Branca"}));(S.ped||[]).forEach(o=>fx(o.em||[]))}
 if(!S.m21){S.m21=1;(S.ped||[]).forEach(o=>{o.tp=null})}
 if(!S.m8){S.m8=1;const I=S.cfg.c.I;if(I.com==23&&I.pl=="entrega"){I.com=12;I.pl="basico"}if(I.camp==5&&!I.cp){I.cp=5;I.camp=0}if(!I.fre)I.fre=7.4;if(I.itens==2)I.itens=3;if(S.cfg.fix==1992)S.cfg.fix=1814}
@@ -568,7 +571,19 @@ Object.values(DRE_DEF).forEach(d=>dreInv(d.rows));
 const DY=[2024,2025,2026,2027,2028,2029,2030];
 let dy=Math.max(2026,Math.min(2030,new Date().getFullYear())),dedit=false,dpct=false,dconf=false,dcl={};
 const dfmt=n=>(n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
-function DRE(){S.dre=S.dre||{};if(dy<2027&&!S.dre[dy]){const s=DRE_DEF[dy]||DRE_DEF[2026];S.dre[dy]={rows:JSON.parse(JSON.stringify(s.rows)),v:JSON.parse(JSON.stringify(s.v)),auto:false}}if(dy>=2027||(S.dre[dy]&&S.dre[dy].mirror)){const s=S.dre[dy]||(S.dre[dy]={rows:[],v:{},auto:false});s.hide=s.hide||{};return dreDer(s.hide,dy<2027?s:null)}if(!S.dre.minv2){S.dre.minv=1;S.dre.minv2=1;Object.values(S.dre).forEach(x=>{if(x&&x.rows)dreInv(x.rows)})}if(!S.dre[dy]){const s=DRE_DEF[dy]||DRE_DEF[2026];S.dre[dy]={rows:JSON.parse(JSON.stringify(s.rows)),v:DRE_DEF[dy]?JSON.parse(JSON.stringify(s.v)):{},auto:dy>=2027}}return S.dre[dy]}
+function DRE(){S.dre=S.dre||{};if(dy<2027&&!S.dre[dy]){const s=DRE_DEF[dy]||DRE_DEF[2026];S.dre[dy]={rows:JSON.parse(JSON.stringify(s.rows)),v:JSON.parse(JSON.stringify(s.v)),auto:false}}if(dy>=2027||(S.dre[dy]&&S.dre[dy].mirror)){const s=S.dre[dy]||(S.dre[dy]={rows:[],v:{},auto:false});s.hide=s.hide||{};return dreDer(s.hide,dy<2027?s:null)}if(!S.dre.minv2){S.dre.minv=1;S.dre.minv2=1;Object.values(S.dre).forEach(x=>{if(x&&x.rows)dreInv(x.rows)})}if(!S.dre[dy]){const s=DRE_DEF[dy]||DRE_DEF[2026];S.dre[dy]={rows:JSON.parse(JSON.stringify(s.rows)),v:DRE_DEF[dy]?JSON.parse(JSON.stringify(s.v)):{},auto:dy>=2027}}return dreCx(S.dre[dy])}
+function dreCx(D){if(dy<2026||D.cx===false)return D;const X=cxInit(),N=nzs,off=D.xcx||{},want={},R_=D.rows;
+ X.rows.out.forEach(g=>g.ln.forEach(l=>{if(l.nw&&!off[l.id])want["cx_"+l.id]={l,g,key:g.id+(/^investiment/.test(N(l.n))?"|i":"")}}));
+ const drop=id=>{R_.forEach(r=>{if(r.ln)r.ln=r.ln.filter(l=>l.id!=id);if(r.f)r.f=r.f.filter(x=>x[1]!=id)});const i=R_.findIndex(r=>r.id==id);if(i>=0)R_.splice(i,1)};
+ const have={};R_.forEach(r=>{if(r.cx)have[r.id]=r;(r.ln||[]).forEach(l=>{if(l.cx)have[l.id]=l})});
+ Object.values(have).forEach(l=>{const w=want[l.id];if(!w||w.key!=l.cg){drop(l.id);delete have[l.id]}else l.n=w.l.n});
+ Object.entries(want).forEach(([id,{l,g,key}])=>{if(have[id])return;const it={id,n:l.n,cx:l.id,cg:key},k=/^cg_/.test(g.id)?g.id.slice(3):N(g.n),fg=t=>R_.find(r=>r.k=="grp"&&t(N(r.n))),vr=x=>/^(banco|gastosvariaveis)/.test(x);
+  let G=null;if(k!="outroscustos")G=(k=="insumos"||k=="cmv"?fg(x=>/^(cmv|insumos)/.test(x)):vr(k)?fg(vr):fg(x=>x.slice(0,6)==k.slice(0,6)))||fg(vr);
+  if(G){G.ln.push(it);return}
+  it.k="in";const h=R_.findIndex(r=>r.id=="hinv");if(k=="outroscustos"&&/\|i$/.test(key)&&h>=0){let j=h+1;while(j<R_.length&&R_[j].k=="in")j++;R_.splice(j,0,it);return}
+  const res=R_.filter(r=>r.k=="res").slice(-1)[0];if(res){R_.splice(R_.indexOf(res),0,it);res.f.push([-1,id])}else R_.push(it)});
+ return D}
+const cxMes=(id,m)=>Object.values((((cxInit().m[cxk(dy,m+1)]||{}).v||{})[id])||{}).reduce((s,x)=>s+(+x||0),0);
 const drec=D=>{const r=D.rows.find(x=>(x.k=="in"||x.k=="grp")&&/^Receita Bruta/i.test(x.n));return r?r.id:null};
 function dreDer(hide,leg){const X=cxInit(),N=nzs,v={},mon=id=>Array.from({length:12},(_,m)=>{const M=(X.m[cxk(dy,m+1)]||{v:{}}).v||{};return Object.values(M[id]||{}).reduce((s,x)=>s+(+x||0),0)});
  X.rows.in.forEach(l=>v[l.id]=mon(l.id));X.rows.out.forEach(g=>g.ln.forEach(l=>v[l.id]=mon(l.id)));
@@ -604,10 +619,12 @@ const dkeys=k=>DMAP[k]||[k].concat(CXAL[k]?[CXAL[k]]:[]);
 function dreTax(D){if(D.der||dy<2026)return;const g=D.rows.find(r=>r.k=="grp"&&nzs(r.n)=="impostos");if(!g)return;const has=k=>g.ln.some(l=>nzs(l.n)==k);let ch=0;if(!has("arrecadacaosimplesnacional")){g.ln.unshift({id:"n"+Date.now()+"a",n:"Arrecadação Simples Nacional"});ch=1}if(!has("documentos")){g.ln.push({id:"n"+Date.now()+"d",n:"Documentos"});ch=1}if(ch)save()}
 function dcalc(D){const A={},z=()=>Array(12).fill(0),rid=drec(D),ra=D.auto&&rid?drevAuto():null,Lk={};
  const cxon=D.cx!==false,CXm=Array.from({length:12},(_,m)=>cxon?cxCalc(dy,m+1):{has:false,out:{}});
- const allL=[];D.rows.forEach(r=>{if(r.k=="in"&&r.id!=rid)allL.push(r);if(r.k=="grp")r.ln.forEach(l=>allL.push(l))});const used=new Set(allL.flatMap(l=>dkeys(nzs(l.n)))),temOGV=allL.some(l=>nzs(l.n)=="outrosgastosvariaveis");
+ const allL=[];D.rows.forEach(r=>{if(r.k=="in"&&r.id!=rid)allL.push(r);if(r.k=="grp")r.ln.forEach(l=>allL.push(l))});const lig=new Set(allL.filter(l=>l.cx).map(l=>l.cx));
+ if(cxon&&lig.size)CXm.forEach((c,m)=>{const o={};cxInit().rows.out.forEach(g=>g.ln.forEach(l=>{if(!lig.has(l.id))o[nzs(l.n)]=(o[nzs(l.n)]||0)+cxMes(l.id,m)}));c.out=o});
+ const used=new Set(allL.filter(l=>!l.cx).flatMap(l=>dkeys(nzs(l.n)))),temOGV=allL.some(l=>nzs(l.n)=="outrosgastosvariaveis");
  const sobra=m=>{const o=CXm[m].out;return Object.keys(o).filter(k=>!used.has(k)).reduce((s,k)=>s+(+o[k]||0),0)};
  const cxv=(l,m)=>{if(!CXm[m].has)return null;const k=nzs(l.n),o=CXm[m].out,ks=dkeys(k).filter(x=>x in o);let v=ks.length?ks.reduce((s,x)=>s+(+o[x]||0),0):null;if(k=="outrosgastosvariaveis"&&temOGV)v=(v||0)+sobra(m);return v};
- const lineVals=l=>{const v=(D.v[l.id]||z()).map(x=>+x||0);for(let m=0;m<12;m++){const c=cxv(l,m);if(c!=null){v[m]=c;(Lk[l.id]=Lk[l.id]||[])[m]=1}}return v};
+ const lineVals=l=>{if(l.cx&&cxon){Lk[l.id]=Array(12).fill(1);return Array.from({length:12},(_,m)=>cxMes(l.id.slice(3),m))}const v=(D.v[l.id]||z()).map(x=>+x||0);for(let m=0;m<12;m++){const c=cxv(l,m);if(c!=null){v[m]=c;(Lk[l.id]=Lk[l.id]||[])[m]=1}}return v};
  const gl=id=>A[id]||null;
  D.rows.forEach(r=>{if(r.k=="hdr")return;
   if(r.k=="in"){let v=(ra&&r.id==rid)?ra.slice():lineVals(r);if(r.id==rid)for(let m=0;m<12;m++)if(CXm[m].has&&D.cx!==false){v[m]=CXm[m].te;(Lk[r.id]=Lk[r.id]||[])[m]=1}A[r.id]=v}
@@ -626,7 +643,8 @@ function dre(){
  D.rows.forEach((r,i)=>{
   if(r.k=="hdr"){body+=`<tr class="cxm" data-drow="${r.id}"><td colspan="15" style="font-weight:700;background:var(--bg)">${mv(i,D.rows.length)}${nm_(r.id,r.n)}${rm(r.id)}</td></tr>`;return}
   const a=A[r.id];
-  if(r.k=="in"){const au=D.auto&&r.id==rid;body+=`<tr class="${r.id==rid?"cxm":"cxg"}" data-drow="${r.id}" style="font-weight:700"><td>${mv(i,D.rows.length)}${nm_(r.id,r.n)}${rm(r.id)}${au?' <span class="note" title="Vem do Controle de pedidos">(automático)</span>':""}</td>${Array.from({length:12},(_,m)=>dpct||au||D.der||lkc(r.id,m)?num(a,m):`<td style="${cs(m)}"><input data-dv="${r.id}" data-m="${m}" value="${a[m]?dfmt(a[m]):""}" inputmode="decimal" style="width:92px"></td>`).join("")}${num(a,12)}<td>${rt?pc(T(a),rt):"–"}</td></tr>`}
+  if(r.k=="in"){const au=D.auto&&r.id==rid,cxH=r.id==rid&&dy>=2026&&D.cx!==false&&!D.der?MES.map((_,m)=>cxCalc(dy,m+1).has):[],det=cxH.some(x=>x);body+=`<tr class="${r.id==rid?"cxm":"cxg"}" data-drow="${r.id}" style="font-weight:700"><td>${det?`<button class="mv" data-dtog="${r.id}">${dcl[r.id]?"▸":"▾"}</button> `:""}${mv(i,D.rows.length)}${nm_(r.id,r.n)}${rm(r.id)}${au?' <span class="note" title="Vem do Controle de pedidos">(automático)</span>':""}</td>${Array.from({length:12},(_,m)=>dpct||au||D.der||lkc(r.id,m)?num(a,m):`<td style="${cs(m)}"><input data-dv="${r.id}" data-m="${m}" value="${a[m]?dfmt(a[m]):""}" inputmode="decimal" style="width:92px"></td>`).join("")}${num(a,12)}<td>${rt?pc(T(a),rt):"–"}</td></tr>`;
+   if(det&&!dcl[r.id])cxInit().rows.in.forEach(l=>{const v=cxH.map((h,m)=>h?cxMes(l.id,m):0);body+=`<tr style="font-size:13px"><td style="padding-left:26px" title="Vem das Entradas do Fluxo de caixa">${E_(l.n)}</td>${v.map((_,m)=>cxH[m]?num(v,m):`<td style="${cs(m)}">–</td>`).join("")}${num(v,12)}<td>${rt?pc(T(v),rt):"–"}</td></tr>`})}
   else if(r.k=="grp"){const op=!dcl[r.id];body+=`<tr class="cxg" data-drow="${r.id}" style="font-weight:700"><td><button class="mv" data-dtog="${r.id}">${op?"▾":"▸"}</button> ${mv(i,D.rows.length)}${nm_(r.id,r.n)}${rm(r.id)}</td>${Array.from({length:12},(_,m)=>num(a,m)).join("")}${num(a,12)}<td>${rt?pc(T(a),rt):"–"}</td></tr>`;
    if(op){r.ln.forEach(l=>{const v=A[l.id];body+=`<tr data-drow="${l.id}" style="font-size:13px"><td style="padding-left:26px">${D.der?"":`<span class="dh" draggable="true" data-ddrag="${l.id}" title="Arraste para ordenar">⠿</span> `}${nm_(l.id,l.n,170)}${dedit?` <button class="mv" data-drm="${l.id}" title="Tirar esta linha">×</button>`:""}${dedit&&!D.der?`<button class="mv" data-dlup="${l.id}">▲</button><button class="mv" data-dldn="${l.id}">▼</button>`:""}</td>${Array.from({length:12},(_,m)=>dpct||D.der||lkc(l.id,m)?num(v,m):`<td style="${cs(m)}"><input data-dv="${l.id}" data-m="${m}" value="${v[m]?dfmt(v[m]):""}" inputmode="decimal" style="width:92px"></td>`).join("")}${num(v,12)}<td>${rt?pc(T(v),rt):"–"}</td></tr>`});
     if(dedit&&!D.der)body+=`<tr><td colspan="15" style="padding-left:26px"><button class="btn" data-dadd="${r.id}">+ Linha em ${E_(r.n)}</button></td></tr>`}}
@@ -638,7 +656,7 @@ function dre(){
  <div class="cards"><div class="card"><b>${R(rt)}</b><span>receita bruta ${dy}</span></div>${ll?`<div class="card"><b style="color:var(--${lt<0?"er":"ok"})">${R(lt)}</b><span>${E_(ll.n)} (${pc(lt,rt)})</span></div>`:""}</div>
  ${dedit&&D.der?`<div class="bar"><button class="btn" data-dreset="1">Mostrar todos os tópicos de novo</button></div><p class="note">De 2027 em diante o DRE espelha o Fluxo de caixa: toda linha ou grupo criado, renomeado, reordenado ou retirado lá aparece aqui sozinho. O × aqui apenas oculta o tópico neste DRE.</p>`:""}${dedit&&!D.der?`<div class="bar"><button class="btn" data-dgrp="1">+ Novo grupo (com linhas)</button><button class="btn" data-din="1">+ Novo item avulso</button><button class="btn" data-dreset="1">${dconf?"Confirmar: voltar à estrutura original?":"Restaurar estrutura original"}</button></div><p class="note">Use × para tirar um tópico. Os valores já lançados ficam guardados; se você recriar o tópico com o mesmo nome em uma restauração, eles voltam. Os resultados (Receita Líquida, Lucro Bruto, Margem de Contribuição, Total de Gastos Fixos, Lucro Operacional, Lucro Líquido) se recalculam sozinhos com o que sobrar.</p>`:""}
  <div class="wrap fl dr"><table><tr><th>Demonstrativo de Resultado ${dy}</th>${MES.map((m,i)=>`<th style="${cs(i)}">${m}</th>`).join("")}<th>Anual</th><th>% da receita</th></tr>${body}</table></div>
- <p class="note">Mesma lógica da sua planilha: Receita Líquida = Receita Bruta − Impostos; Lucro Bruto = Receita Líquida − CMV; Margem de Contribuição = Lucro Bruto − gastos variáveis (Banco & Cartões); Lucro Operacional = Margem − Total de Gastos Fixos; Lucro Líquido = Lucro Operacional − Empréstimos − Retiradas. Investimentos ficam numa seção separada, abaixo do Lucro Líquido, e não entram como despesa. Nos meses em que há lançamentos no Fluxo de caixa, a receita bruta é o total de Entradas e as linhas de mesmo nome (insumos, embalagens, contador, combustível etc.) vêm de lá, sem digitar; os nomes que mudaram também são reconhecidos (Mercado → Insumos Mercado, Distribuidor → Insumos Distribuidor, Empréstimo → Empréstimo Banco, Motoboy/Uber, Manutenção Veicular → Manutenção do Carro etc.), e o que não tiver linha correspondente entra em Outros Gastos Variáveis, para o total bater com o caixa. Impostos: até outubro de 2026 vinham separados (COFINS, CSLL, ICMS...); desde que passaram para o Fluxo de caixa entram como Arrecadação Simples Nacional, DAS, Alvarás e Documentos. Os anos 2024 a 2026 vieram da sua planilha DRE; de 2027 em diante a estrutura de 2026 é a base e a receita puxa dos pedidos.</p>`}
+ <p class="note">Mesma lógica da sua planilha: Receita Líquida = Receita Bruta − Impostos; Lucro Bruto = Receita Líquida − CMV; Margem de Contribuição = Lucro Bruto − gastos variáveis (Banco & Cartões); Lucro Operacional = Margem − Total de Gastos Fixos; Lucro Líquido = Lucro Operacional − Empréstimos − Retiradas. Investimentos ficam numa seção separada, abaixo do Lucro Líquido, e não entram como despesa. Nos meses em que há lançamentos no Fluxo de caixa, a receita bruta é o total de Entradas e as linhas de mesmo nome (insumos, embalagens, contador, combustível etc.) vêm de lá, sem digitar; os nomes que mudaram também são reconhecidos (Mercado → Insumos Mercado, Distribuidor → Insumos Distribuidor, Empréstimo → Empréstimo Banco, Motoboy/Uber, Manutenção Veicular → Manutenção do Carro etc.), a linha nova criada pelo + do Fluxo de caixa aparece aqui sozinha no grupo certo, e o que não tiver linha correspondente entra em Outros Gastos Variáveis, para o total bater com o caixa. Impostos: até outubro de 2026 vinham separados (COFINS, CSLL, ICMS...); desde que passaram para o Fluxo de caixa entram como Arrecadação Simples Nacional, DAS, Alvarás e Documentos. Os anos 2024 a 2026 vieram da sua planilha DRE; de 2027 em diante a estrutura de 2026 é a base e a receita puxa dos pedidos.</p>`}
 let dragD=null;
 function dreMove(a,b){const D=DRE(),R_=D.rows,fl=id=>{for(const g of R_){if(g.ln){const i=g.ln.findIndex(l=>l.id==id);if(i>=0)return{t:"l",g,i}}}return null},fr=id=>{const i=R_.findIndex(r=>r.id==id);return i>=0?{t:"r",i}:null};
  const s=fl(a)||fr(a),t=fl(b)||fr(b);if(!s||!t||a==b)return false;
@@ -654,19 +672,19 @@ v10.onchange=e=>{const t=e.target,d=t.dataset,D=DRE();
  if(d.dcx!=null){D.cx=t.checked;save();return dre()}
  if(d.dmir!=null){S.dre[dy].mirror=t.checked;save();return dre()}
  if(d.dv){const a=D.v[d.dv]||(D.v[d.dv]=Array(12).fill(0));a[+d.m]=pn(t.value)||0;save();return dre()}
- if(d.dn){D.rows.forEach(r=>{if(r.id==d.dn)r.n=t.value;if(r.ln)r.ln.forEach(l=>{if(l.id==d.dn)l.n=t.value})});save();return dre()}};
+ if(d.dn){if(/^cx_/.test(d.dn))cxInit().rows.out.forEach(g=>g.ln.forEach(l=>{if("cx_"+l.id==d.dn)l.n=t.value}));D.rows.forEach(r=>{if(r.id==d.dn)r.n=t.value;if(r.ln)r.ln.forEach(l=>{if(l.id==d.dn)l.n=t.value})});save();return dre()}};
 v10.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,D=DRE(),R_=D.rows,nid=()=>"n"+Date.now()+Math.floor(Math.random()*1000);
  if(d.dpct!=null)dpct=!dpct;else if(d.dedit!=null){dedit=!dedit;dconf=false}
  else if(d.dtog)dcl[d.dtog]=!dcl[d.dtog];
  else if(d.drm&&D.der){S.dre[dy].hide[d.drm]=1}
  else if(d.dreset!=null&&D.der){S.dre[dy].hide={}}
  else if(d.dlup||d.dldn){const id=d.dlup||d.dldn;R_.forEach(r=>{if(r.ln){const i=r.ln.findIndex(l=>l.id==id),j=i+(d.dlup?-1:1);if(i>=0&&j>=0&&j<r.ln.length)[r.ln[i],r.ln[j]]=[r.ln[j],r.ln[i]]}})}
- else if(d.drm){R_.forEach(r=>{if(r.ln)r.ln=r.ln.filter(l=>l.id!=d.drm)});D.rows=R_.filter(r=>r.id!=d.drm);D.rows.forEach(r=>{if(r.f)r.f=r.f.filter(x=>x[1]!=d.drm)})}
+ else if(d.drm){if(/^cx_/.test(d.drm))(D.xcx=D.xcx||{})[d.drm.slice(3)]=1;R_.forEach(r=>{if(r.ln)r.ln=r.ln.filter(l=>l.id!=d.drm)});D.rows=R_.filter(r=>r.id!=d.drm);D.rows.forEach(r=>{if(r.f)r.f=r.f.filter(x=>x[1]!=d.drm)})}
  else if(d.dup!=null||d.ddn!=null){const i=+(d.dup??d.ddn),j=d.dup!=null?i-1:i+1;if(j>=0&&j<R_.length)[R_[i],R_[j]]=[R_[j],R_[i]]}
  else if(d.dadd){const g=R_.find(r=>r.id==d.dadd);if(g)g.ln.push({id:nid(),n:"Nova linha"})}
  else if(d.dgrp!=null){const i=R_.findIndex(r=>r.k=="res"&&/Lucro Operacional|Margem|Lucro Bruto/i.test(r.n));const g={k:"grp",id:nid(),n:"Novo grupo",ln:[{id:nid(),n:"Nova linha"}]};R_.splice(i<0?R_.length:i,0,g)}
  else if(d.din!=null)R_.push({k:"in",id:nid(),n:"Novo item"});
- else if(d.dreset!=null){if(!dconf){dconf=true;return dre()}const s=DRE_DEF[dy]||DRE_DEF[2026];D.rows=JSON.parse(JSON.stringify(s.rows));dconf=false}
+ else if(d.dreset!=null){if(!dconf){dconf=true;return dre()}const s=DRE_DEF[dy]||DRE_DEF[2026];D.rows=JSON.parse(JSON.stringify(s.rows));D.xcx={};dconf=false}
  else return;
  save();dre()};
 
@@ -676,7 +694,7 @@ const nzs=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g
 const CXAL={taxasboletos:"taxasdeboletos",alvara:"alvaras",insumosditribuidor:"insumosdistribuidor",compraequipamentos:"compradeequipamentos",produtosdelimpezabanheiro:"produtosdelimpezabanheiro"};
 let cxy=2026,cxm=11,cxedit=false,cxcl={},cxd=null;
 const cxdays=(y,m)=>new Date(y,m,0).getDate(),cxk=(y,m)=>y+"-"+String(m).padStart(2,"0");
-function cxInit(){if(S.cx)return S.cx;const rows={in:CX_STR.in.map(n=>({id:"ci_"+nzs(n),n})),out:CX_STR.out.map(([g,ls])=>({id:"cg_"+nzs(g),n:g,ln:ls.map(n=>({id:"cl_"+nzs(g)+"_"+nzs(n),n}))}))};const mm={};Object.entries(CX_DATA).forEach(([k,d])=>{const v={};Object.entries(d.v).forEach(([key,days])=>{const [n,g]=key.split("|");let id=null;if(g=="in"){const r=rows.in.find(x=>x.n==n);id=r&&r.id}else{const G=rows.out.find(x=>x.n==g),l=G&&G.ln.find(x=>x.n==n);id=l&&l.id}if(id)v[id]=days});mm[k]={si:d.si,v}});S.cx={rows,m:mm};return S.cx}
+function cxInit(){if(S.cx)return S.cx;const rows={in:CX_STR.in.map(n=>({id:"ci_"+nzs(n),n})),out:CX_STR.out.map(([g,ls])=>({id:"cg_"+nzs(g),n:g,ln:ls.map(n=>({id:"cl_"+nzs(g)+"_"+nzs(n),n}))}))};const mm={};Object.entries(CX_DATA).forEach(([k,d])=>{const v={};Object.entries(d.v).forEach(([key,days])=>{const [n,g]=key.split("|");let id=null;if(g=="in"){const r=rows.in.find(x=>x.n==n);id=r&&r.id}else{const G=rows.out.find(x=>x.n==g),l=G&&G.ln.find(x=>x.n==n);id=l&&l.id}if(id)v[id]=days});mm[k]={si:d.si,v}});rows.in.forEach(r=>{if(r.id=="ci_cartaodecredito")r.n="Infinity Pay"});S.cx={rows,m:mm};return S.cx}
 function cxCalc(y,m,dep=0){const X=cxInit(),M=X.m[cxk(y,m)]||{v:{}},N=cxdays(y,m),ent=Array(N+2).fill(0),sai=Array(N+2).fill(0),v=M.v||{};
  X.rows.in.forEach(r=>{const a=v[r.id]||{};for(let d=1;d<=N;d++)ent[d]+=+a[d]||0});
  X.rows.out.forEach(g=>g.ln.forEach(l=>{const a=v[l.id]||{};for(let d=1;d<=N;d++)sai[d]+=+a[d]||0}));
@@ -697,12 +715,14 @@ function caixa(){
  const hd=id=>`<span class="dh" draggable="true" data-xdrag="${id}" title="Arraste para ordenar">⠿</span> `;
  const nme=(id,n,w)=>cxedit?`<input data-xn="${id}" value="${E_(n)}" style="width:${w||170}px;text-align:left">`:E_(n);
  const rmb=id=>cxedit?` <button class="mv" data-xrm="${id}" title="Tirar">×</button><button class="mv" data-xup="${id}" title="Subir">▲</button><button class="mv" data-xdn="${id}" title="Descer">▼</button>`:"";
+ const pls=(id,n)=>` <button class="xad" data-xnew="${id}" title="Adicionar uma linha em ${E_(n)}" aria-label="Adicionar uma linha em ${E_(n)}">+</button>`,
+  addr=(id,n)=>cxadd!=id?"":`<tr><td colspan="${N+2}" style="text-align:left;padding:8px 10px"><div class="xadr"><input id="xnn" placeholder="Nome da nova linha em ${E_(n)}" maxlength="60"><button class="btn on" data-xok="${id}">Adicionar</button><button class="btn" data-xcan="1">Cancelar</button>${cxerr?`<span style="color:var(--er)">${cxerr}</span>`:""}</div></td></tr>`;
  let body=`<tr class="cxs" style="font-weight:700;background:var(--bg)"><td>Saldo inicial</td>${days.map(d=>d==1?`<td><input data-xsi="1" value="${C.SI[1]?dfmt(C.SI[1]):""}" placeholder="${C.auto?"auto":""}" inputmode="decimal" style="width:70px" title="Vem do saldo final do mês anterior; digite para fixar"></td>`:`<td>${dfmt(C.SI[d])}</td>`).join("")}<td>${dfmt(C.SI[1])}</td></tr>`;
- body+=`<tr class="cxm" style="font-weight:700"><td><button class="mv" data-xtog="in">${cxcl.in?"▸":"▾"}</button> Entradas</td>${days.map(d=>`<td>${dfmt(C.ent[d])}</td>`).join("")}<td>${dfmt(C.te)}</td></tr>`;
+ body+=`<tr class="cxm" style="font-weight:700"><td><button class="mv" data-xtog="in">${cxcl.in?"▸":"▾"}</button> Entradas${pls("in","Entradas")}</td>${days.map(d=>`<td>${dfmt(C.ent[d])}</td>`).join("")}<td>${dfmt(C.te)}</td></tr>`+addr("in","Entradas");
  if(!cxcl.in)X.rows.in.forEach(r=>{body+=`<tr data-xrow="${r.id}" style="font-size:13px"><td style="padding-left:24px">${hd(r.id)}${nme(r.id,r.n)}${rmb(r.id)}</td>${days.map(d=>cell(r.id,d)).join("")}<td>${dfmt(tot(r.id))}</td></tr>`});
  if(cxedit&&!cxcl.in)body+=`<tr><td colspan="${N+2}" style="padding-left:24px"><button class="btn" data-xadd="in">+ Linha em Entradas</button></td></tr>`;
  body+=`<tr class="cxm" style="font-weight:700"><td>Saídas</td>${days.map(d=>`<td>${dfmt(C.sai[d])}</td>`).join("")}<td>${dfmt(C.ts)}</td></tr>`;
- X.rows.out.forEach(g=>{const gs=d=>g.ln.reduce((s,l)=>s+dsum(l.id,d),0);body+=`<tr class="cxg" data-xrow="${g.id}" style="font-weight:600"><td style="padding-left:10px">${hd(g.id)}<button class="mv" data-xtog="${g.id}">${cxcl[g.id]?"▸":"▾"}</button> ${nme(g.id,g.n)}${rmb(g.id)}</td>${days.map(d=>`<td>${gs(d)?dfmt(gs(d)):""}</td>`).join("")}<td>${dfmt(days.reduce((s,d)=>s+gs(d),0))}</td></tr>`;
+ X.rows.out.forEach(g=>{const gs=d=>g.ln.reduce((s,l)=>s+dsum(l.id,d),0);body+=`<tr class="cxg" data-xrow="${g.id}" style="font-weight:600"><td style="padding-left:10px">${hd(g.id)}<button class="mv" data-xtog="${g.id}">${cxcl[g.id]?"▸":"▾"}</button> ${nme(g.id,g.n)}${pls(g.id,g.n)}${rmb(g.id)}</td>${days.map(d=>`<td>${gs(d)?dfmt(gs(d)):""}</td>`).join("")}<td>${dfmt(days.reduce((s,d)=>s+gs(d),0))}</td></tr>`+addr(g.id,g.n);
   if(!cxcl[g.id]){g.ln.forEach(l=>{body+=`<tr data-xrow="${l.id}" style="font-size:13px"><td style="padding-left:30px">${hd(l.id)}${nme(l.id,l.n,150)}${rmb(l.id)}</td>${days.map(d=>cell(l.id,d)).join("")}<td>${dfmt(tot(l.id))}</td></tr>`});if(cxedit)body+=`<tr><td colspan="${N+2}" style="padding-left:30px"><button class="btn" data-xadd="${g.id}">+ Linha em ${E_(g.n)}</button></td></tr>`}});
  body+=`<tr class="cxs" style="font-weight:700;background:var(--bg)"><td>Saldo final do dia</td>${days.map(d=>`<td style="${C.SI[d]+C.ent[d]-C.sai[d]<0?"color:var(--er)":""}">${dfmt(C.SI[d]+C.ent[d]-C.sai[d])}</td>`).join("")}<td>${dfmt(C.fin)}</td></tr>`;
  const opts=`<optgroup label="Entradas">${X.rows.in.map(r=>`<option value="${r.id}">${E_(r.n)}</option>`).join("")}</optgroup>${X.rows.out.map(g=>`<optgroup label="${E_(g.n)}">${g.ln.map(l=>`<option value="${l.id}">${E_(l.n)}</option>`).join("")}</optgroup>`).join("")}`;
@@ -711,8 +731,8 @@ function caixa(){
  <div class="bar"><b>Lançar:</b><select id="xl">${opts}</select><label class="inl">Dia <input id="xd" value="${cxd}" size="2" inputmode="numeric"></label><label class="inl">Valor <input id="xval" size="9" inputmode="decimal" placeholder="0,00"></label><button class="btn" data-xlan="1">Lançar (soma na célula)</button><button class="btn ${cxedit?"on":""}" data-xedit="1">${cxedit?"Concluir edição da estrutura":"Editar estrutura (tirar/adicionar tópicos)"}</button></div>
  ${cxedit?`<div class="bar"><button class="btn" data-xgrp="1">+ Novo grupo de saídas</button><button class="btn" data-xreset="1">${cxd2?"Confirmar: voltar à estrutura original?":"Restaurar estrutura original"}</button></div>`:""}
  <div class="wrap fl cx"><table><tr><th>Fluxo de caixa ${MES[cxm-1]} ${cxy}</th>${dh}<th>Mês</th></tr>${body}</table></div>
- <p class="note">Lance as entradas e saídas dia a dia, como na planilha. O saldo inicial do mês vem do saldo final do mês anterior (digite no dia 1 para fixar). O DRE puxa daqui os totais do mês: a receita bruta é o total de Entradas e cada linha de custo entra na linha de mesmo nome do DRE.</p>`}
-let cxd2=false,dragX=null;
+ <p class="note">Lance as entradas e saídas dia a dia, como na planilha. O saldo inicial do mês vem do saldo final do mês anterior (digite no dia 1 para fixar). O DRE puxa daqui os totais do mês: a receita bruta é o total de Entradas e cada linha de custo entra na linha de mesmo nome do DRE. Toque no + ao lado de um tópico para criar uma linha nova: ela entra sozinha no DRE e nos cálculos.</p>`}
+let cxd2=false,dragX=null,cxadd=null,cxerr="";
 function cxMove(a,b){const X=cxInit(),find=id=>{let i=X.rows.in.findIndex(x=>x.id==id);if(i>=0)return{t:"in",arr:X.rows.in,i};i=X.rows.out.findIndex(x=>x.id==id);if(i>=0)return{t:"g",arr:X.rows.out,i};for(const g of X.rows.out){i=g.ln.findIndex(x=>x.id==id);if(i>=0)return{t:"l",arr:g.ln,i,g}}return null};
  const s=find(a),t=find(b);if(!s||!t||a==b)return false;
  const ins=(arr,item,tid,after)=>{let j=arr.findIndex(x=>x.id==tid);if(j<0)j=arr.length;else if(after)j++;arr.splice(j,0,item)};
@@ -731,16 +751,22 @@ v11.onchange=e=>{const t=e.target,d=t.dataset,X=cxInit();
 v11.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,X=cxInit(),nid=()=>"n"+Date.now()+Math.floor(Math.random()*1000);
  if(d.xm){cxm=+d.xm;cxd=null}
  else if(d.xedit!=null){cxedit=!cxedit;cxd2=false}
+ else if(d.xnew){cxadd=cxadd==d.xnew?null:d.xnew;cxerr="";caixa();const q=document.getElementById("xnn");if(q)q.focus();return}
+ else if(d.xcan){cxadd=null;cxerr="";return caixa()}
+ else if(d.xok){const q=document.getElementById("xnn"),n=q.value.trim().replace(/\s+/g," "),g=X.rows.out.find(x=>x.id==d.xok),L=d.xok=="in"?X.rows.in:g&&g.ln;if(!n)return q.focus();if(!L)return;
+  if(L.some(l=>nzs(l.n)==nzs(n))){cxerr="Já existe uma linha com esse nome aqui.";caixa();const z=document.getElementById("xnn");z.value=n;z.focus();return}
+  L.push({id:nid(),n,nw:1});cxcl[d.xok]=false;cxadd=null;cxerr=""}
  else if(d.xtog)cxcl[d.xtog]=!cxcl[d.xtog];
  else if(d.xup||d.xdn){const id=d.xup||d.xdn,dx=d.xup?-1:1,mvA=a=>{const i=a.findIndex(x=>x.id==id),j=i+dx;if(i<0||j<0||j>=a.length)return false;[a[i],a[j]]=[a[j],a[i]];return true};mvA(X.rows.in)||mvA(X.rows.out)||X.rows.out.some(g=>mvA(g.ln))}
  else if(d.xrm){X.rows.in=X.rows.in.filter(r=>r.id!=d.xrm);X.rows.out=X.rows.out.filter(g=>g.id!=d.xrm);X.rows.out.forEach(g=>g.ln=g.ln.filter(l=>l.id!=d.xrm))}
- else if(d.xadd){if(d.xadd=="in")X.rows.in.push({id:nid(),n:"Nova linha"});else{const g=X.rows.out.find(x=>x.id==d.xadd);if(g)g.ln.push({id:nid(),n:"Nova linha"})}}
- else if(d.xgrp!=null)X.rows.out.push({id:nid(),n:"Novo grupo",ln:[{id:nid(),n:"Nova linha"}]});
+ else if(d.xadd){if(d.xadd=="in")X.rows.in.push({id:nid(),n:"Nova linha"});else{const g=X.rows.out.find(x=>x.id==d.xadd);if(g)g.ln.push({id:nid(),n:"Nova linha",nw:1})}}
+ else if(d.xgrp!=null)X.rows.out.push({id:nid(),n:"Novo grupo",ln:[{id:nid(),n:"Nova linha",nw:1}]});
  else if(d.xreset!=null){if(!cxd2){cxd2=true;return caixa()}const keep=S.cx.m;S.cx=null;cxInit();S.cx.m=keep;cxd2=false}
  else if(d.xlan!=null){const id=document.getElementById("xl").value,dd=Math.max(1,Math.min(cxdays(cxy,cxm),+document.getElementById("xd").value||1)),x=pn(document.getElementById("xval").value);if(!id||!x)return;const M=cxSetM(cxy,cxm),a=M.v[id]||(M.v[id]={});a[dd]=Math.round(((+a[dd]||0)+x)*100)/100;cxd=dd}
  else return;
  save();caixa()};
 
+v11.onkeydown=e=>{if(e.target.id!="xnn")return;if(e.key=="Enter"){e.preventDefault();v11.querySelector("[data-xok]").click()}else if(e.key=="Escape")v11.querySelector("[data-xcan]").click()};
 let pey=YEARS.includes(cy)?cy:2026;
 function pe(){
  const y0=yr,d0=dy;let A,Dd,AA;yr=pey;dy=pey;try{prep();A=agF();Dd=DRE();AA=dcalc(Dd)}finally{yr=y0;dy=d0}
