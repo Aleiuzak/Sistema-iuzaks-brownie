@@ -85,6 +85,7 @@ input:focus,select:focus{outline:2px solid var(--pk);outline-offset:0;border-col
 .pst.co{background:#cdeed8;color:#14572f}.pst.pe{background:#ffe58a;color:#5c4300}
 .xad{border:1px solid currentColor;background:transparent;color:inherit;border-radius:7px;min-width:26px;min-height:24px;padding:0 6px;margin-left:4px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;vertical-align:middle}
 .xadr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;left:10px;width:max-content;max-width:min(80vw,620px)}.wrap.cx td .xadr input{width:260px!important;text-align:left;font-size:14px;padding:7px 9px}
+.wrap.cx td input.xau{box-shadow:inset 3px 0 0 var(--ac)}
 </style><script>
 (function(){function bar(m){try{if(document.getElementById("errbar"))return;var d=document.createElement("div");d.id="errbar";d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff3f0;color:#7a1410;border:2px solid #b3261e;border-radius:12px;padding:12px;font:14px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25)";d.innerHTML='<b>Algo impediu a tela de carregar.</b><br><span style="font-size:12px;word-break:break-all">'+String(m).replace(/[<>&]/g,"")+'</span><br><button id="eb1" style="margin:8px 6px 0 0;padding:6px 12px">Limpar dados deste navegador e recarregar</button><button id="eb2" style="margin-top:8px;padding:6px 12px">Só recarregar</button>';document.body.appendChild(d);document.getElementById("eb1").onclick=function(){try{localStorage.clear()}catch(e){}location.reload()};document.getElementById("eb2").onclick=function(){location.reload()}}catch(e){}}
 window.addEventListener("error",function(e){bar((e.message||"erro")+(e.lineno?" (linha "+e.lineno+")":""))});
@@ -125,7 +126,7 @@ if(!S.m8){S.m8=1;const I=S.cfg.c.I;if(I.com==23&&I.pl=="entrega"){I.com=12;I.pl=
  if(!c.sh)c.sh=JSON.parse(JSON.stringify(DEF.sh));if(c.c.I.ant==null)c.c.I.ant=1.99;
  S.f.forEach(f=>{if(f.v===undefined){const d=D.fich.find(x=>x.id==f.id);f.v=d?d.v:null}
   if(f.tp=="p"&&!f.pr){f.pr={B:f.p??null,D:null,I:f.q??null,N:null,K:null};f.ch=["B"].concat(f.q?["I"]:[]);delete f.p;delete f.q}})})();
-const save=()=>{try{localStorage.setItem("prec3",JSON.stringify(S))}catch(e){}window.__push&&window.__push()};
+const save=()=>{cxA=null;try{localStorage.setItem("prec3",JSON.stringify(S))}catch(e){}window.__push&&window.__push()};
 let memo,imap,emap,fmap;
 const fixT=()=>(+S.cfg.fix||0)+(S.cfg.xc||[]).reduce((s,x)=>s+(+x.v||0),0);
 function prep(){imap={};S.ins.forEach(x=>imap[x.n]=x);emap={};S.emb.forEach(x=>emap[x.n]=x);fmap={};S.f.forEach(x=>fmap[x.id]=x);memo={}}
@@ -405,25 +406,41 @@ const dstr=()=>{try{return new Date().toLocaleDateString("sv-SE")}catch(e){retur
 const pdt=o=>String(o.d||"");
 const pinP=o=>pdt(o).slice(0,4)==String(pyr)&&(pmi<0||+pdt(o).slice(5,7)-1==pmi);
 const pxo=(f,ch)=>f.pr&&(f.pr[ch]||(ch=="D"?f.pr.B:0))||0;
+const FP={ci:"Infinity Pay",on:"Online",pi:"Pix Infinity Pay",ps:"Pix Sicredi",di:"Dinheiro"},CX_DESDE="2026-12-23";
+const fpMk=o=>CH[ORIG[o.o]?ORIG[o.o].ch:"B"].t=="m",fpOf=o=>FP[o.fp]?o.fp:o.po===false?"":fpMk(o)?"on":"ci";
+const fpTx=(o,k)=>{const c=S.cfg.c,ch=ORIG[o.o]?ORIG[o.o].ch:"B",mk=CH[ch].t=="m";return k=="ci"?+(mk?c.B:c[ch]).car||0:k=="on"?+(mk?c[ch]:c.I).pag||0:0};
+const fpNm=(o,k)=>k=="on"?"Online ("+(fpMk(o)?CH[ORIG[o.o].ch].n:"iFood")+")":FP[k];
+const cxLin=k=>{const L=cxInit().rows.in,w=k=="ps"?"pix":k=="di"?"dinheiro":"";return w?L.find(r=>r.id=="ci_"+w)||L.find(r=>nzs(r.n)==w)||null:null};
+const cxVai=o=>["ps","di"].includes(fpOf(o))&&/^\d{4}-\d{2}-\d{2}$/.test(pdt(o))&&pdt(o)>=CX_DESDE&&o.pg!="p";
+var cxA=null;
+function cxAuto(){if(cxA)return cxA;const A={};prep();(S.ped||[]).forEach(o=>{if(!cxVai(o))return;const r=cxLin(fpOf(o));if(!r)return;if(o.vc==null)o.vc=Math.round(pcalc(o).cob*100)/100;if(!(o.vc>0))return;const k=pdt(o).slice(0,7),d=+pdt(o).slice(8),M=A[k]||(A[k]={}),a=M[r.id]||(M[r.id]={});a[d]=Math.round(((a[d]||0)+o.vc)*100)/100});return cxA=A}
+function cxV(k){const v=(cxInit().m[k]||{}).v||{},A=cxAuto()[k];if(!A)return v;const o=Object.assign({},v);Object.entries(A).forEach(([id,ds])=>{const x=Object.assign({},v[id]);Object.entries(ds).forEach(([d,n])=>x[d]=Math.round(((+x[d]||0)+n)*100)/100);o[id]=x});return o}
+const pedCxH=o=>{const k=fpOf(o),dia=pdt(o).split("-").reverse().join("/"),w=(t,c)=>`<span style="color:var(--${c})">${t}</span>`;
+ if(!k)return pdt(o)>=CX_DESDE?w("Escolha Pix Infinity Pay, Pix Sicredi ou Dinheiro para o app saber se este pedido entra no Fluxo de caixa.","wa"):"Pedido antigo, lançado como Pix ou dinheiro.";
+ if(k!="ps"&&k!="di")return "Não entra sozinho no Fluxo de caixa: você lança no repasse.";
+ if(pdt(o)<CX_DESDE)return "Data anterior a 23/12/2026: não entra no Fluxo de caixa, porque já está lançado lá.";
+ const r=cxLin(k);if(!r)return w("Não achei a linha "+(k=="ps"?"PIX":"Dinheiro")+" nas Entradas do Fluxo de caixa.","er");
+ if(o.pg=="p")return w("Entra sozinho no Fluxo de caixa ("+E_(r.n)+", dia "+dia+") quando você marcar como Pago.","wa");
+ cxAuto();return o.vc>0?w("✓ No Fluxo de caixa: "+R(o.vc)+" em "+E_(r.n)+", dia "+dia+".","ok"):"Pago, mas ainda sem valor. Coloque o produto ou o valor cobrado."};
 function pcalc(o){
  const ch=ORIG[o.o]?ORIG[o.o].ch:"B",x=S.cfg.c[ch],mk=CH[ch].t=="m";let au=0,cp=0,ce=0,sem=0;
  (o.it||[]).forEach(l=>{const f=fmap[l.id];if(!f)return;const q=+l.q||0,k=fcost(f);au+=q*pxo(f,ch);cp+=q*(k.ing+k.emb);if(!pxo(f,ch))sem+=q});
  (o.em||[]).forEach(l=>{const e=emap[l.n];if(e)ce+=(+l.q||0)*e.v/e.c});
  const br=o.br>0?o.br:au,dc=+o.dc||0,cup=+o.cp||0,cm=+o.cm||0,fc=+o.fc||0,cob=o.co>0?o.co:Math.max(0,br-dc-cup-cm)+fc,fr=+o.fr||0,imp=cob*x.imp/100;
- const on=o.po!==false,nz=v=>v!=null&&v!=="";
- const com=nz(o.tc)?+o.tc:mk?(x.base=="gross"?br+fc:cob)*x.com/100:0,pag=nz(o.tp)?+o.tp:!on?0:mk?cob*x.pag/100:cob*x.car/100,ant=0,fee=com+pag;
+ const fk=fpOf(o),on=fk=="ci"||fk=="on",nz=v=>v!=null&&v!=="";
+ const com=nz(o.tc)?+o.tc:mk?(x.base=="gross"?br+fc:cob)*x.com/100:0,pag=nz(o.tp)?+o.tp:cob*fpTx(o,fk)/100,ant=0,fee=com+pag;
  const custo=cp+ce,luc=cob-fee-imp-fr-custo;
- return{on,ch,mk,au,br,dc,cup,cm,fc,cob,fee,com,pag,ant,imp,fr,cp,ce,custo,luc,m:cob>0?luc/cob:null,sem,desc:dc+cup+cm};
+ return{on,fk,ch,mk,au,br,dc,cup,cm,fc,cob,fee,com,pag,ant,imp,fr,cp,ce,custo,luc,m:cob>0?luc/cob:null,sem,desc:dc+cup+cm};
 }
 function pagg(list){const T={n:0,br:0,desc:0,fc:0,cob:0,fee:0,com:0,pag:0,ant:0,imp:0,fr:0,custo:0,luc:0};list.forEach(o=>{const c=pcalc(o);T.n++;T.br+=c.br;T.desc+=c.desc;T.fc+=c.fc;T.cob+=c.cob;T.fee+=c.fee;T.com+=c.com;T.pag+=c.pag;T.ant+=c.ant;T.imp+=c.imp;T.fr+=c.fr;T.custo+=c.custo;T.luc+=c.luc});return T}
 const f2=n=>(+n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),fvl=(ov,auto)=>ov!=null&&ov!==""?String(ov).replace(".",","):f2(auto);
 function pedX(){prep();S.ped=S.ped||[];S.ped.forEach(o=>{o.tx=null;o.ta=null});const yl=S.ped.filter(o=>pdt(o).slice(0,4)==String(pyr)),L=yl.filter(pinP).sort((a,b)=>pdt(b).localeCompare(pdt(a)));return{yl,L,T:pagg(L),lbl:pmi<0?String(pyr):MES[pmi]+" "+pyr}}
 const pst=o=>o.st=="p"?"p":"c",pstB=o=>{const p=pst(o)=="p";return `<button class="pst ${p?"pe":"co"}" data-pa="st" data-id="${o.id}" title="Toque para mudar para ${p?"concluído":"pendente"}">${p?"Pendente":"Concluído"}</button>`};
 const pgB=o=>{const p=o.pg=="p";return `<button class="pst ${p?"pe":"co"}" data-pa="pg" data-id="${o.id}" title="Toque para mudar para ${p?"pago":"pagamento pendente"}">${p?"Pgto. pendente":"Pago"}</button>`};
-function pedListH(X){const {L,lbl}=X;return L.length?`<div class="wrap" style="margin-top:12px"><table><tr><th>Data</th><th>Situação</th><th>Pagamento</th><th>Origem</th><th>Pedido/cliente</th><th>Itens</th><th>Cobrado</th><th>Taxas + imp.</th><th>Frete</th><th>Custo</th><th>Lucro</th><th>Margem</th><th></th></tr>${L.map(o=>{const c=pcalc(o);return `<tr><td>${pdt(o).split("-").reverse().slice(0,2).join("/")}</td><td>${pstB(o)}</td><td>${pgB(o)}</td><td style="white-space:nowrap">${oic(o.o)}${ORIG[o.o].n}</td><td>${E_(o.cli||"")}</td><td>${(o.it||[]).filter(l=>fmap[l.id]).map(l=>l.q+"× "+fmap[l.id].n).join(", ").slice(0,60)}</td><td>${R(c.cob)}</td><td>${R(c.fee+c.imp)}</td><td>${R(c.fr)}</td><td>${R(c.custo)}</td><td style="color:var(--${c.luc<0?"er":"ok"})">${R(c.luc)}</td><td>${c.m==null?"–":(c.m*100).toFixed(0)+"%"}</td><td><button class="btn" data-pa="open" data-id="${o.id}">Abrir</button></td></tr>`}).join("")}</table></div>`:`<p class="note">Nenhum pedido lançado em ${lbl}.</p>`}
+function pedListH(X){const {L,lbl}=X;return L.length?`<div class="wrap" style="margin-top:12px"><table><tr><th>Data</th><th>Situação</th><th>Pagamento</th><th>Origem</th><th>Pedido/cliente</th><th>Itens</th><th>Cobrado</th><th>Taxas + imp.</th><th>Frete</th><th>Custo</th><th>Lucro</th><th>Margem</th><th></th></tr>${L.map(o=>{const c=pcalc(o);return `<tr><td>${pdt(o).split("-").reverse().slice(0,2).join("/")}</td><td>${pstB(o)}</td><td>${pgB(o)}<div class="note" style="margin:3px 0 0;white-space:nowrap${!c.fk&&pdt(o)>=CX_DESDE?";color:var(--wa)":""}">${c.fk?fpNm(o,c.fk):pdt(o)>=CX_DESDE?"Escolher forma":"Pix ou dinheiro"}</div></td><td style="white-space:nowrap">${oic(o.o)}${ORIG[o.o].n}</td><td>${E_(o.cli||"")}</td><td>${(o.it||[]).filter(l=>fmap[l.id]).map(l=>l.q+"× "+fmap[l.id].n).join(", ").slice(0,60)}</td><td>${R(c.cob)}</td><td>${R(c.fee+c.imp)}</td><td>${R(c.fr)}</td><td>${R(c.custo)}</td><td style="color:var(--${c.luc<0?"er":"ok"})">${R(c.luc)}</td><td>${c.m==null?"–":(c.m*100).toFixed(0)+"%"}</td><td><button class="btn" data-pa="open" data-id="${o.id}">Abrir</button></td></tr>`}).join("")}</table></div>`:`<p class="note">Nenhum pedido lançado em ${lbl}.</p>`}
 function pedCtlH(){const X=pedX(),dd=String(new Date().getFullYear())==String(pyr)&&(pmi<0||new Date().getMonth()==pmi)?dstr():pyr+"-"+String((pmi<0?0:pmi)+1).padStart(2,"0")+"-01";
  return `<div class="bar" style="margin-top:12px;align-items:center"><input type="date" id="pnd" value="${dd}" style="max-width:150px"><select id="pno">${ORIGK.map(k=>`<option value="${k}">${ORIG[k].n}</option>`).join("")}</select><button class="btn" data-pa="new">+ Novo pedido</button></div>`}
-function pedResH(op,c){const ng=v=>R(v>0.004?-v:0),df=op.co>0?+(c.br-c.desc+c.fc-c.cob).toFixed(2):0,bt=c.br+c.fc,ab=bt-c.cob,ln=(n,v)=>`<tr><td>${n}</td><td>${v}</td></tr>`;return `<table style="min-width:0">${ln("Valor bruto dos itens",R(c.br))}${ln("(–) Desconto da loja",ng(c.dc))}${ln("(–) Cupom",ng(c.cup))}${ln("(–) Campanha inteligente",ng(c.cm))}${ln("(+) Frete pago pelo cliente",R(c.fc))}${df>=0.01?ln("(–) Diferença para o valor cobrado que você digitou",R(-df)):df<=-0.01?ln("(+) Acréscimo no valor cobrado que você digitou",R(-df)):""}<tr style="font-weight:700"><td>= Valor cobrado</td><td>${R(c.cob)}${ab>=0.01&&bt>0?` <span class="note" style="font-weight:400">(${pc(ab,bt)} abaixo ${c.fc?"de itens + frete":"do bruto"})</span>`:""}</td></tr>${c.mk?`<tr><td>(–) Comissão ${CH[c.ch].n}</td><td>${ng(c.com)}</td></tr><tr><td>(–) Taxa de pagamento online</td><td>${ng(c.pag)}</td></tr><tr style="font-weight:700"><td>= Valor líquido que o ${CH[c.ch].n} repassa</td><td>${R(c.cob-c.fee)}</td></tr>`:`<tr><td>(–) Taxa de cartão</td><td>${ng(c.pag)}</td></tr>`}<tr><td>(–) Imposto</td><td>${ng(c.imp)}</td></tr><tr><td>(–) Frete pago pela loja</td><td>${ng(c.fr)}</td></tr><tr><td>(–) Custo dos produtos (ingredientes + embalagem da ficha)</td><td>${ng(c.cp)}</td></tr><tr><td>(–) Embalagens adicionais</td><td>${ng(c.ce)}</td></tr><tr style="font-weight:700"><td>= Lucro do pedido</td><td style="color:var(--${c.luc<0?"er":"ok"})">${R(c.luc)} (${c.m==null?"–":(c.m*100).toFixed(0)+"%"})</td></tr></table>${c.sem?'<p class="note" style="color:var(--wa)">Há item sem preço neste canal. Cadastre o preço na aba Produtos ou digite o valor bruto.</p>':""}`}
+function pedResH(op,c){const ng=v=>R(v>0.004?-v:0),df=op.co>0?+(c.br-c.desc+c.fc-c.cob).toFixed(2):0,bt=c.br+c.fc,ab=bt-c.cob,ln=(n,v)=>`<tr><td>${n}</td><td>${v}</td></tr>`;return `<table style="min-width:0">${ln("Valor bruto dos itens",R(c.br))}${ln("(–) Desconto da loja",ng(c.dc))}${ln("(–) Cupom",ng(c.cup))}${ln("(–) Campanha inteligente",ng(c.cm))}${ln("(+) Frete pago pelo cliente",R(c.fc))}${df>=0.01?ln("(–) Diferença para o valor cobrado que você digitou",R(-df)):df<=-0.01?ln("(+) Acréscimo no valor cobrado que você digitou",R(-df)):""}<tr style="font-weight:700"><td>= Valor cobrado</td><td>${R(c.cob)}${ab>=0.01&&bt>0?` <span class="note" style="font-weight:400">(${pc(ab,bt)} abaixo ${c.fc?"de itens + frete":"do bruto"})</span>`:""}</td></tr>${c.mk?`<tr><td>(–) Comissão ${CH[c.ch].n}</td><td>${ng(c.com)}</td></tr><tr><td>(–) Taxa de pagamento</td><td>${ng(c.pag)}</td></tr><tr style="font-weight:700"><td>= Valor líquido que o ${CH[c.ch].n} repassa</td><td>${R(c.cob-c.fee)}</td></tr>`:`<tr><td>(–) Taxa de pagamento</td><td>${ng(c.pag)}</td></tr>`}<tr><td>(–) Imposto</td><td>${ng(c.imp)}</td></tr><tr><td>(–) Frete pago pela loja</td><td>${ng(c.fr)}</td></tr><tr><td>(–) Custo dos produtos (ingredientes + embalagem da ficha)</td><td>${ng(c.cp)}</td></tr><tr><td>(–) Embalagens adicionais</td><td>${ng(c.ce)}</td></tr><tr style="font-weight:700"><td>= Lucro do pedido</td><td style="color:var(--${c.luc<0?"er":"ok"})">${R(c.luc)} (${c.m==null?"–":(c.m*100).toFixed(0)+"%"})</td></tr></table>${c.sem?'<p class="note" style="color:var(--wa)">Há item sem preço neste canal. Cadastre o preço na aba Produtos ou digite o valor bruto.</p>':""}`}
 const pedInfo=(op,c)=>[(op.it||[]).map(l=>{const f=fmap[l.id],k=f?fcost(f):{ing:0,emb:0};return "un · custo "+R(f?l.q*(k.ing+k.emb):0)+" · preço "+R(f?(l.q||0)*pxo(f,c.ch):0)}),(op.em||[]).map(l=>{const e=emap[l.n];return "un · "+R(e?(l.q||0)*e.v/e.c:0)})];
 function pedEdH(op){
  const c=pcalc(op),inf=pedInfo(op,c),ina=(k,ov,auto)=>{const set=ov!=null&&ov!=="";return `<input data-pf="${k}" value="${fvl(ov,auto)}" inputmode="decimal" style="width:84px${set?";border-color:var(--ac)":""}" title="${set?"Valor digitado por você. Apague para voltar ao automático.":"Automático"}">`};
@@ -435,33 +452,34 @@ function pedEdH(op){
  <h2 style="margin-top:14px">Embalagens adicionais (sacola, garfo, etc.)</h2>${em||'<p class="note">Nenhuma embalagem extra.</p>'}<button class="btn" data-pa="addem">+ embalagem extra</button>
  <datalist id="dlpe">${S.emb.map(x=>`<option value="${E_(x.n)}">`).join("")}</datalist>
  <h2 style="margin-top:14px">Valores do pedido (R$)</h2>
- <div class="bar" style="align-items:center"><span>${c.mk?"Pagamento online pelo app?":"Forma de pagamento:"}</span><button class="btn ${c.on?"on":""}" data-pa="tgl" data-v="1">${c.mk?"Sim, pelo app":"Cartão"}</button><button class="btn ${c.on?"":"on"}" data-pa="tgl" data-v="0">${c.mk?"Não (pago na entrega)":"Pix ou dinheiro"}</button></div>
+ ${[["Cartão / online:",["ci","on"]],["Pix / dinheiro:",["pi","ps","di"]]].map(([t,ks])=>`<div class="bar" style="align-items:center"><span style="min-width:112px">${t}</span>${ks.map(k=>`<button class="btn ${c.fk==k?"on":""}" data-pa="fp" data-v="${k}">${fpNm(op,k)}${k=="ci"||k=="on"?" · "+fpTx(op,k).toLocaleString("pt-BR",{minimumFractionDigits:2})+"%":""}</button>`).join("")}</div>`).join("")}<p class="note" id="pedCx" style="margin-top:2px">${pedCxH(op)}</p>
  <div class="bar"><label class="inl">Valor bruto dos itens ${ina("br",op.br,c.au)}</label><label class="inl">Desconto da loja <input data-pf="dc" value="${String(op.dc??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Cupom <input data-pf="cp" value="${String(op.cp??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Campanha inteligente <input data-pf="cm" value="${String(op.cm??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Frete pago pelo cliente <input data-pf="fc" value="${String(op.fc??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Valor cobrado ${ina("co",op.co,c.cob)}</label><label class="inl">Frete pago pela loja <input data-pf="fr" value="${String(op.fr??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label>
- ${c.mk?`<label class="inl">Comissão ${CH[c.ch].n} ${ina("tc",op.tc,c.com)}</label><label class="inl">Taxa de pagamento online ${ina("tp",op.tp,c.pag)}</label>`:`<label class="inl">Taxa de cartão ${ina("tp",op.tp,c.pag)}</label>`}</div>
- <p class="note">Os campos já vêm preenchidos pelo app: bruto = preço dos itens no canal; cobrado = bruto − desconto − cupom − campanha + frete pago pelo cliente; comissão, pagamento online e imposto = as de Configurações, cada uma separada (como no extrato do iFood). Se o real for diferente, digite por cima (o campo fica com borda colorida); apague para voltar ao automático. Pagamento "Não" ou Pix/dinheiro zera a taxa de pagamento. O frete pago pela loja (motoboy) pode ser preenchido depois: não muda o valor cobrado, só o lucro.</p>
+ ${c.mk?`<label class="inl">Comissão ${CH[c.ch].n} ${ina("tc",op.tc,c.com)}</label><label class="inl">Taxa de pagamento ${ina("tp",op.tp,c.pag)}</label>`:`<label class="inl">Taxa de pagamento ${ina("tp",op.tp,c.pag)}</label>`}</div>
+ <p class="note">Os campos já vêm preenchidos pelo app: bruto = preço dos itens no canal; cobrado = bruto − desconto − cupom − campanha + frete pago pelo cliente; comissão, pagamento online e imposto = as de Configurações, cada uma separada (como no extrato do iFood). Se o real for diferente, digite por cima (o campo fica com borda colorida); apague para voltar ao automático. A taxa segue a forma de pagamento escolhida (cartão Infinity Pay ou online); Pix e dinheiro ficam sem taxa. O frete pago pela loja (motoboy) pode ser preenchido depois: não muda o valor cobrado, só o lucro.</p>
  <div id="pedRes">${pedResH(op,c)}</div>
  <div class="bar" style="margin-top:8px"><button class="btn" data-pa="close">Fechar</button><button class="btn" data-pa="del" data-id="${op.id}">Excluir pedido</button></div></div>`}
 function pedLive(t){
  const op=(S.ped||[]).find(x=>x.id==po);if(!op)return;prep();const X=pedX(),c=pcalc(op),q=id=>document.getElementById(id);
  [["br",op.br,c.au],["co",op.co,c.cob],["tc",op.tc,c.com],["tp",op.tp,c.pag]].forEach(([k,ov,auto])=>{const el=v8.querySelector(`input[data-pf="${k}"]`);if(!el||(el!==t&&document.activeElement===el))return;const set=ov!=null&&ov!=="";el.value=fvl(ov,auto);el.style.borderColor=set?"var(--ac)":"";el.title=set?"Valor digitado por você. Apague para voltar ao automático.":"Automático"});
  const inf=pedInfo(op,c);v8.querySelectorAll("[data-lnu]").forEach((el,i)=>{const n=(op.it||[]).length;el.textContent=i<n?inf[0][i]:inf[1][i-n]});
- if(q("pedRes"))q("pedRes").innerHTML=pedResH(op,c);if(q("pedTop"))q("pedTop").innerHTML=pedTopH(X);if(q("pedList"))q("pedList").innerHTML=pedListH(X)}
+ if(q("pedCx"))q("pedCx").innerHTML=pedCxH(op);if(q("pedRes"))q("pedRes").innerHTML=pedResH(op,c);if(q("pedTop"))q("pedTop").innerHTML=pedTopH(X);if(q("pedList"))q("pedList").innerHTML=pedListH(X)}
 function pedCh(e){const t=e.target,d=t.dataset;if(d.pf===undefined&&d.pit===undefined&&d.pem===undefined)return false;
  const o=(S.ped||[]).find(x=>x.id==po);if(!o)return true;let full=false;
  if(d.pf!==undefined){const k=d.pf;if(k=="d"||k=="o"||k=="cli"){o[k]=t.value;if(k=="d"&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){pyr=+t.value.slice(0,4);pmi=+t.value.slice(5,7)-1}full=k!="cli"}else{const raw=String(t.value).trim();o[k]=raw===""?null:nm(raw);if(o[k]!=null&&(k=="tp"||k=="tc"||k=="br"||k=="co")){const sv=o[k];o[k]=null;const cc=pcalc(o),au={br:cc.au,co:cc.cob,tc:cc.com,tp:cc.pag}[k];if(Math.abs(au-sv)>=0.005)o[k]=sv}if(["br","co","dc","cp","cm","fc"].includes(k)){o.tc=null;o.tp=null}}}
  else if(d.pit!==undefined){const l=o.it[+d.pit];if(l){if(d.pk=="id")l.id=+t.value||0;else l.q=nm(t.value)}o.tc=null;o.tp=null}
  else{const l=o.em[+d.pem];if(l){if(d.pk=="n")l.n=t.value;else l.q=nm(t.value)}}
- save();if(full)ctrl();else pedLive(t);return true}
+ o.vc=null;cxA=null;cxAuto();save();if(full)ctrl();else pedLive(t);return true}
 function pedCk(e){const b=e.target.closest("[data-pa]");if(!b)return false;const d=b.dataset;S.ped=S.ped||[];const o=S.ped.find(x=>x.id==po);
  if(d.pa=="new"){S.pn=(S.pn||0)+1;const dt=document.getElementById("pnd").value||dstr(),or=document.getElementById("pno").value||"B",n={id:S.pn,st:"p",pg:"p",d:dt,o:or,cli:"",it:[{id:0,q:1}],em:[],br:null,dc:null,cp:null,cm:null,fc:null,fr:null,co:null,tc:null,tp:null,ta:null};S.ped.push(n);po=n.id}
  else if(d.pa=="pg"){const x=S.ped.find(x=>x.id==+d.id);if(x)x.pg=x.pg=="p"?"c":"p"}
  else if(d.pa=="st"){const x=S.ped.find(x=>x.id==+d.id);if(x)x.st=pst(x)=="p"?"c":"p"}
  else if(d.pa=="open")po=+d.id;else if(d.pa=="close")po=null;
  else if(d.pa=="del"){S.ped=S.ped.filter(x=>x.id!=+d.id);po=null}
- else if(d.pa=="tgl"&&o)o.po=d.v=="1";
+ else if(d.pa=="fp"&&o){o.fp=d.v;o.po=d.v=="ci"||d.v=="on";o.tp=null}
  else if(d.pa=="addit"&&o)o.it.push({id:0,q:1});else if(d.pa=="addem"&&o)o.em.push({n:"",q:1});
  else if(d.pa=="rmit"&&o)o.it.splice(+d.i,1);else if(d.pa=="rmem"&&o)o.em.splice(+d.i,1);
  else return true;
+ {const x=S.ped.find(x=>x.id==(d.id?+d.id:po));if(x&&d.pa!="open"&&d.pa!="st")x.vc=null;cxA=null;cxAuto()}
  save();ctrl();if(d.pa=="addit"){const a=v8.querySelectorAll("[data-ps]"),u=a[a.length-1];if(u)u.focus()}return true}
 function pedTopH(X){
  const {yl,L,T,lbl}=X,ms=MES.map((_,m)=>pagg(yl.filter(o=>+pdt(o).slice(5,7)-1==m))),Y=pagg(yl),mrow=(n,fn,fm)=>`<tr><td>${n}</td>${[...ms,Y].map(t=>`<td>${t.n?fm(fn(t)):"–"}</td>`).join("")}</tr>`;
@@ -492,7 +510,7 @@ v8.onclick=e=>{const b=e.target.closest("[data-pmi]");if(b){pmi=+b.dataset.pmi;r
  hi=(b,k)=>{const a=[...b.querySelectorAll("[data-pid]")];if(!a.length)return;k=(k+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle("on",i==k));const x=a[k];if(x.offsetTop<b.scrollTop)b.scrollTop=x.offsetTop-4;else if(x.offsetTop+x.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=x.offsetTop+x.offsetHeight-b.clientHeight+4},
  show=(t,q)=>{const b=bx(t),l=it(t),w=String(q).split(/\s+/).map(nzs).filter(Boolean),L=S.f.filter(x=>x.tp=="p").map(f=>({f,k:nzs(f.n)})).filter(x=>w.every(y=>x.k.includes(y)));if(w.length){L.forEach(x=>{const p=x.f.n.split(/[^\p{L}\p{N}]+/u).map(nzs).filter(Boolean);x.s=x.k.startsWith(w[0])?.5:0;w.forEach(y=>{let i=p.indexOf(y);if(i>=0)x.s+=.2;else i=p.findIndex(z=>z.startsWith(y));if(i>=0){x.s++;p.splice(i,1)}})});L.sort((a,c)=>c.s-a.s)}
   b.innerHTML=L.length?L.map(x=>`<div class="pso" role="option" data-pid="${x.f.id}">${E_(x.f.n)}</div>`).join(""):'<div class="pso nx">Nenhum produto com esse nome.</div>';b.hidden=false;b.scrollTop=0;t.setAttribute("aria-expanded","true");hi(b,w.length?0:Math.max(0,L.findIndex(x=>l&&x.f.id==l.id)))},
- pick=(t,id)=>{const o=(S.ped||[]).find(x=>x.id==po),l=it(t);if(!l)return;if(l.id!=+id){l.id=+id;o.tc=null;o.tp=null;save();pedLive(t)}shut(t);const q=v8.querySelector(`input[data-pit="${t.dataset.ps}"][data-pk="q"]`);if(q){q.focus();q.select()}};
+ pick=(t,id)=>{const o=(S.ped||[]).find(x=>x.id==po),l=it(t);if(!l)return;if(l.id!=+id){l.id=+id;o.tc=null;o.tp=null;o.vc=null;cxA=null;cxAuto();save();pedLive(t)}shut(t);const q=v8.querySelector(`input[data-pit="${t.dataset.ps}"][data-pk="q"]`);if(q){q.focus();q.select()}};
 v8.addEventListener("focusin",e=>{const t=ps(e);if(t){t.select();show(t,"")}});
 v8.addEventListener("focusout",e=>{const t=ps(e);if(t)shut(t)});
 v8.addEventListener("input",e=>{const t=ps(e);if(t){t._q=1;show(t,t.value)}});
@@ -583,9 +601,9 @@ function dreCx(D){if(dy<2026||D.cx===false)return D;const X=cxInit(),N=nzs,off=D
   it.k="in";const h=R_.findIndex(r=>r.id=="hinv");if(k=="outroscustos"&&/\|i$/.test(key)&&h>=0){let j=h+1;while(j<R_.length&&R_[j].k=="in")j++;R_.splice(j,0,it);return}
   const res=R_.filter(r=>r.k=="res").slice(-1)[0];if(res){R_.splice(R_.indexOf(res),0,it);res.f.push([-1,id])}else R_.push(it)});
  return D}
-const cxMes=(id,m)=>Object.values((((cxInit().m[cxk(dy,m+1)]||{}).v||{})[id])||{}).reduce((s,x)=>s+(+x||0),0);
+const cxMes=(id,m)=>Object.values(cxV(cxk(dy,m+1))[id]||{}).reduce((s,x)=>s+(+x||0),0);
 const drec=D=>{const r=D.rows.find(x=>(x.k=="in"||x.k=="grp")&&/^Receita Bruta/i.test(x.n));return r?r.id:null};
-function dreDer(hide,leg){const X=cxInit(),N=nzs,v={},mon=id=>Array.from({length:12},(_,m)=>{const M=(X.m[cxk(dy,m+1)]||{v:{}}).v||{};return Object.values(M[id]||{}).reduce((s,x)=>s+(+x||0),0)});
+function dreDer(hide,leg){const X=cxInit(),N=nzs,v={},mon=id=>Array.from({length:12},(_,m)=>{const M=cxV(cxk(dy,m+1));return Object.values(M[id]||{}).reduce((s,x)=>s+(+x||0),0)});
  X.rows.in.forEach(l=>v[l.id]=mon(l.id));X.rows.out.forEach(g=>g.ln.forEach(l=>v[l.id]=mon(l.id)));
  const G={},rest=[];X.rows.out.forEach(g=>{const k=N(g.n);if(k=="impostos")G.imp=g;else if(k=="insumos")G.cmv=g;else if(/^banco/.test(k))G.var=g;else if(k=="outroscustos")G.oc=g;else rest.push(g)});
  const extra={},recLeg=Array(12).fill(0);
@@ -695,10 +713,10 @@ const CXAL={taxasboletos:"taxasdeboletos",alvara:"alvaras",insumosditribuidor:"i
 let cxy=2026,cxm=11,cxedit=false,cxcl={},cxd=null;
 const cxdays=(y,m)=>new Date(y,m,0).getDate(),cxk=(y,m)=>y+"-"+String(m).padStart(2,"0");
 function cxInit(){if(S.cx)return S.cx;const rows={in:CX_STR.in.map(n=>({id:"ci_"+nzs(n),n})),out:CX_STR.out.map(([g,ls])=>({id:"cg_"+nzs(g),n:g,ln:ls.map(n=>({id:"cl_"+nzs(g)+"_"+nzs(n),n}))}))};const mm={};Object.entries(CX_DATA).forEach(([k,d])=>{const v={};Object.entries(d.v).forEach(([key,days])=>{const [n,g]=key.split("|");let id=null;if(g=="in"){const r=rows.in.find(x=>x.n==n);id=r&&r.id}else{const G=rows.out.find(x=>x.n==g),l=G&&G.ln.find(x=>x.n==n);id=l&&l.id}if(id)v[id]=days});mm[k]={si:d.si,v}});rows.in.forEach(r=>{if(r.id=="ci_cartaodecredito")r.n="Infinity Pay"});S.cx={rows,m:mm};return S.cx}
-function cxCalc(y,m,dep=0){const X=cxInit(),M=X.m[cxk(y,m)]||{v:{}},N=cxdays(y,m),ent=Array(N+2).fill(0),sai=Array(N+2).fill(0),v=M.v||{};
+function cxCalc(y,m,dep=0){const X=cxInit(),M=X.m[cxk(y,m)]||{v:{}},N=cxdays(y,m),ent=Array(N+2).fill(0),sai=Array(N+2).fill(0),v=cxV(cxk(y,m));
  X.rows.in.forEach(r=>{const a=v[r.id]||{};for(let d=1;d<=N;d++)ent[d]+=+a[d]||0});
  X.rows.out.forEach(g=>g.ln.forEach(l=>{const a=v[l.id]||{};for(let d=1;d<=N;d++)sai[d]+=+a[d]||0}));
- let si0=M.si;if(si0==null||si0===""){si0=0;if(dep<24){const py=m==1?y-1:y,pm=m==1?12:m-1;if(X.m[cxk(py,pm)])si0=cxCalc(py,pm,dep+1).fin}}
+ let si0=M.si;if(si0==null||si0===""){si0=0;if(dep<24){const py=m==1?y-1:y,pm=m==1?12:m-1;if(X.m[cxk(py,pm)]||cxAuto()[cxk(py,pm)])si0=cxCalc(py,pm,dep+1).fin}}
  const SI=Array(N+2).fill(0);SI[1]=+si0||0;for(let d=2;d<=N;d++)SI[d]=SI[d-1]+ent[d-1]-sai[d-1];
  const te=ent.reduce((a,b)=>a+b,0),ts=sai.reduce((a,b)=>a+b,0);
  const has=Object.values(v).some(a=>Object.values(a||{}).some(x=>+x));
@@ -706,11 +724,11 @@ function cxCalc(y,m,dep=0){const X=cxInit(),M=X.m[cxk(y,m)]||{v:{}},N=cxdays(y,m
  return{N,ent,sai,SI,te,ts,res:te-ts,fin:SI[N]+ent[N]-sai[N],has,out,si0:+si0||0,auto:M.si==null||M.si===""}}
 function cxSetM(y,m){const X=cxInit();const k=cxk(y,m);if(!X.m[k])X.m[k]={si:null,v:{}};return X.m[k]}
 function caixa(){
- const X=cxInit(),C=cxCalc(cxy,cxm),N=C.N,cur=new Date(),isCur=cur.getFullYear()==cxy&&cur.getMonth()+1==cxm,M=(X.m[cxk(cxy,cxm)]||{v:{}}).v||{};
+ const X=cxInit(),C=cxCalc(cxy,cxm),N=C.N,cur=new Date(),isCur=cur.getFullYear()==cxy&&cur.getMonth()+1==cxm,M=cxV(cxk(cxy,cxm)),AU=cxAuto()[cxk(cxy,cxm)]||{};
  if(cxd==null||cxd>N)cxd=isCur?cur.getDate():1;
  const dsum=(id,d)=>+((M[id]||{})[d])||0,days=Array.from({length:N},(_,i)=>i+1),dow=d=>"DSTQQSS"[new Date(cxy,cxm-1,d).getDay()];
  const dh=days.map(d=>`<th style="${isCur&&d==cur.getDate()?"background:var(--bg);font-weight:700":""}">${d}<br><span class="note" style="margin:0">${dow(d)}</span></th>`).join("");
- const cell=(id,d)=>`<td><input data-xv="${id}" data-d="${d}" value="${dsum(id,d)?dfmt(dsum(id,d)):""}" inputmode="decimal" style="width:70px"></td>`;
+ const cell=(id,d)=>`<td><input ${(AU[id]||{})[d]?`class="xau" title="${R(AU[id][d])} veio do Controle de pedidos${Math.abs(dsum(id,d)-AU[id][d])>=0.005?" e "+R(dsum(id,d)-AU[id][d])+" foi digitado":""}"`:""} data-xv="${id}" data-d="${d}" value="${dsum(id,d)?dfmt(dsum(id,d)):""}" inputmode="decimal" style="width:70px"></td>`;
  const tot=id=>days.reduce((s,d)=>s+dsum(id,d),0);
  const hd=id=>`<span class="dh" draggable="true" data-xdrag="${id}" title="Arraste para ordenar">⠿</span> `;
  const nme=(id,n,w)=>cxedit?`<input data-xn="${id}" value="${E_(n)}" style="width:${w||170}px;text-align:left">`:E_(n);
@@ -731,7 +749,7 @@ function caixa(){
  <div class="bar"><b>Lançar:</b><select id="xl">${opts}</select><label class="inl">Dia <input id="xd" value="${cxd}" size="2" inputmode="numeric"></label><label class="inl">Valor <input id="xval" size="9" inputmode="decimal" placeholder="0,00"></label><button class="btn" data-xlan="1">Lançar (soma na célula)</button><button class="btn ${cxedit?"on":""}" data-xedit="1">${cxedit?"Concluir edição da estrutura":"Editar estrutura (tirar/adicionar tópicos)"}</button></div>
  ${cxedit?`<div class="bar"><button class="btn" data-xgrp="1">+ Novo grupo de saídas</button><button class="btn" data-xreset="1">${cxd2?"Confirmar: voltar à estrutura original?":"Restaurar estrutura original"}</button></div>`:""}
  <div class="wrap fl cx"><table><tr><th>Fluxo de caixa ${MES[cxm-1]} ${cxy}</th>${dh}<th>Mês</th></tr>${body}</table></div>
- <p class="note">Lance as entradas e saídas dia a dia, como na planilha. O saldo inicial do mês vem do saldo final do mês anterior (digite no dia 1 para fixar). O DRE puxa daqui os totais do mês: a receita bruta é o total de Entradas e cada linha de custo entra na linha de mesmo nome do DRE. Toque no + ao lado de um tópico para criar uma linha nova: ela entra sozinha no DRE e nos cálculos.</p>`}
+ <p class="note">Lance as entradas e saídas dia a dia, como na planilha. O saldo inicial do mês vem do saldo final do mês anterior (digite no dia 1 para fixar). O DRE puxa daqui os totais do mês: a receita bruta é o total de Entradas e cada linha de custo entra na linha de mesmo nome do DRE. Desde 23/12/2026, pedidos pagos em Pix Sicredi ou dinheiro no Controle de pedidos entram sozinhos em PIX e Dinheiro, no dia do pedido (células com a barrinha rosa). Se corrigir uma dessas células, digite o total do dia. Toque no + ao lado de um tópico para criar uma linha nova: ela entra sozinha no DRE e nos cálculos.</p>`}
 let cxd2=false,dragX=null,cxadd=null,cxerr="";
 function cxMove(a,b){const X=cxInit(),find=id=>{let i=X.rows.in.findIndex(x=>x.id==id);if(i>=0)return{t:"in",arr:X.rows.in,i};i=X.rows.out.findIndex(x=>x.id==id);if(i>=0)return{t:"g",arr:X.rows.out,i};for(const g of X.rows.out){i=g.ln.findIndex(x=>x.id==id);if(i>=0)return{t:"l",arr:g.ln,i,g}}return null};
  const s=find(a),t=find(b);if(!s||!t||a==b)return false;
@@ -745,7 +763,7 @@ v11.ondragover=e=>{if(dragX&&e.target.closest("[data-xrow]"))e.preventDefault()}
 v11.ondrop=e=>{const r=e.target.closest("[data-xrow]");if(!dragX||!r)return;e.preventDefault();const a=dragX;dragX=null;if(cxMove(a,r.dataset.xrow)){save();caixa()}};
 v11.onchange=e=>{const t=e.target,d=t.dataset,X=cxInit();
  if(d.xy){cxy=+t.value;return caixa()}
- if(d.xv){const M=cxSetM(cxy,cxm),a=M.v[d.xv]||(M.v[d.xv]={});const x=pn(t.value);if(x)a[+d.d]=x;else delete a[+d.d];cxd=+d.d;save();return caixa()}
+ if(d.xv){const M=cxSetM(cxy,cxm),a=M.v[d.xv]||(M.v[d.xv]={});const au=((cxAuto()[cxk(cxy,cxm)]||{})[d.xv]||{})[+d.d]||0,x0=pn(t.value),x=x0?Math.round((x0-au)*100)/100:0;if(x)a[+d.d]=x;else delete a[+d.d];cxd=+d.d;save();return caixa()}
  if(d.xsi){const M=cxSetM(cxy,cxm);M.si=t.value.trim()===""?null:pn(t.value);save();return caixa()}
  if(d.xn){X.rows.in.forEach(r=>{if(r.id==d.xn)r.n=t.value});X.rows.out.forEach(g=>{if(g.id==d.xn)g.n=t.value;g.ln.forEach(l=>{if(l.id==d.xn)l.n=t.value})});save();return caixa()}};
 v11.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,X=cxInit(),nid=()=>"n"+Date.now()+Math.floor(Math.random()*1000);
