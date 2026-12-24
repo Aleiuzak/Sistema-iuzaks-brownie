@@ -407,7 +407,7 @@ const dstr=()=>{try{return new Date().toLocaleDateString("sv-SE")}catch(e){retur
 const pdt=o=>String(o.d||"");
 const pinP=o=>pdt(o).slice(0,4)==String(pyr)&&(pmi<0||+pdt(o).slice(5,7)-1==pmi);
 const pxo=(f,ch)=>f.pr&&(f.pr[ch]||(ch=="D"?f.pr.B:0))||0;
-const FP={ci:"Infinity Pay",on:"Online",pi:"Pix Infinity Pay",ps:"Pix Sicredi",di:"Dinheiro"},CX_DESDE="2026-12-23";
+const FP={ci:"Infinity Pay",on:"Online",pi:"Pix Infinity Pay",ps:"Pix Sicredi",di:"Dinheiro",bo:"Boleto"},CX_DESDE="2026-12-23",BOL_TX=3.2;
 const fpMk=o=>CH[ORIG[o.o]?ORIG[o.o].ch:"B"].t=="m",fpOf=o=>FP[o.fp]?o.fp:o.po===false?"":fpMk(o)?"on":"ci";
 const fpTx=(o,k)=>{const c=S.cfg.c,ch=ORIG[o.o]?ORIG[o.o].ch:"B",mk=CH[ch].t=="m";return k=="ci"?+(mk?c.B:c[ch]).car||0:k=="on"?+(mk?c[ch]:c.I).pag||0:0};
 const fpNm=(o,k)=>k=="on"?"Online ("+(fpMk(o)?CH[ORIG[o.o].ch].n:"iFood")+")":FP[k];
@@ -417,7 +417,8 @@ var cxA=null;
 function cxAuto(){if(cxA)return cxA;const A={};prep();(S.ped||[]).forEach(o=>{if(!cxVai(o))return;const r=cxLin(fpOf(o));if(!r)return;if(o.vc==null)o.vc=Math.round(pcalc(o).cob*100)/100;if(!(o.vc>0))return;const k=pdt(o).slice(0,7),d=+pdt(o).slice(8),M=A[k]||(A[k]={}),a=M[r.id]||(M[r.id]={});a[d]=Math.round(((a[d]||0)+o.vc)*100)/100});return cxA=A}
 function cxV(k){const v=(cxInit().m[k]||{}).v||{},A=cxAuto()[k];if(!A)return v;const o=Object.assign({},v);Object.entries(A).forEach(([id,ds])=>{const x=Object.assign({},v[id]);Object.entries(ds).forEach(([d,n])=>x[d]=Math.round(((+x[d]||0)+n)*100)/100);o[id]=x});return o}
 const pedCxH=o=>{const k=fpOf(o),dia=pdt(o).split("-").reverse().join("/"),w=(t,c)=>`<span style="color:var(--${c})">${t}</span>`;
- if(!k)return pdt(o)>=CX_DESDE?w("Escolha Pix Infinity Pay, Pix Sicredi ou Dinheiro para o app saber se este pedido entra no Fluxo de caixa.","wa"):"Pedido antigo, lançado como Pix ou dinheiro.";
+ if(!k)return pdt(o)>=CX_DESDE?w("Escolha Boleto, Pix Infinity Pay, Pix Sicredi ou Dinheiro para o app saber se este pedido entra no Fluxo de caixa.","wa"):"Pedido antigo, lançado como Pix ou dinheiro.";
+ if(k=="bo")return "Não entra sozinho no Fluxo de caixa: quando o boleto cair, lance o valor em Boletos e os "+R(BOL_TX)+" em Taxas de boletos.";
  if(k!="ps"&&k!="di")return "Não entra sozinho no Fluxo de caixa: você lança no repasse.";
  if(pdt(o)<CX_DESDE)return "Data anterior a 23/12/2026: não entra no Fluxo de caixa, porque já está lançado lá.";
  const r=cxLin(k);if(!r)return w("Não achei a linha "+(k=="ps"?"PIX":"Dinheiro")+" nas Entradas do Fluxo de caixa.","er");
@@ -429,7 +430,7 @@ function pcalc(o){
  (o.em||[]).forEach(l=>{const e=emap[l.n];if(e)ce+=(+l.q||0)*e.v/e.c});
  const br=o.br>0?o.br:au,dc=+o.dc||0,cup=+o.cp||0,cm=+o.cm||0,fc=+o.fc||0,cob=o.co>0?o.co:Math.max(0,br-dc-cup-cm)+fc,fr=+o.fr||0,imp=cob*x.imp/100;
  const fk=fpOf(o),on=fk=="ci"||fk=="on",nz=v=>v!=null&&v!=="";
- const com=nz(o.tc)?+o.tc:mk?(x.base=="gross"?br+fc:cob)*x.com/100:0,pag=nz(o.tp)?+o.tp:cob*fpTx(o,fk)/100,ant=0,fee=com+pag;
+ const com=nz(o.tc)?+o.tc:mk?(x.base=="gross"?br+fc:cob)*x.com/100:0,pag=nz(o.tp)?+o.tp:fk=="bo"?(cob>0?BOL_TX:0):cob*fpTx(o,fk)/100,ant=0,fee=com+pag;
  const custo=cp+ce,luc=cob-fee-imp-fr-custo;
  return{on,fk,ch,mk,au,br,dc,cup,cm,fc,cob,fee,com,pag,ant,imp,fr,cp,ce,custo,luc,m:cob>0?luc/cob:null,sem,desc:dc+cup+cm};
 }
@@ -448,17 +449,18 @@ function pedEdH(op){
  const it=(op.it||[]).map((l,i)=>`<div class="ln"><div class="ps"><input data-ps="${i}" value="${fmap[l.id]?E_(fmap[l.id].n):""}" placeholder="Digite para buscar o produto…" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-label="Produto"><div class="psl" role="listbox" hidden></div></div><input data-pit="${i}" data-pk="q" value="${l.q||""}" inputmode="decimal"><span class="u" data-lnu="it">${inf[0][i]}</span><button class="btn" data-pa="rmit" data-i="${i}">×</button></div>`).join("");
  const em=(op.em||[]).map((l,i)=>{const e=emap[l.n];return `<div class="ln"><input list="dlpe" data-pem="${i}" data-pk="n" value="${E_(l.n)}" ${e||!l.n?"":'style="border-color:var(--er)"'}><input data-pem="${i}" data-pk="q" value="${l.q||""}" inputmode="decimal"><span class="u" data-lnu="em">${inf[1][i]}</span><button class="btn" data-pa="rmem" data-i="${i}">×</button></div>`}).join("");
  return `<div class="box" style="margin-top:12px" id="pedBox"><h2>Pedido de ${op.d?op.d.split("-").reverse().join("/"):"–"} · ${oic(op.o)}${ORIG[op.o].n} ${pstB(op)} ${pgB(op)}</h2>
- <div class="bar"><label class="inl">Data <input type="date" data-pf="d" value="${op.d||""}" style="width:140px;text-align:left"></label><label class="inl">Origem <select data-pf="o">${ORIGK.map(k=>`<option value="${k}" ${op.o==k?"selected":""}>${ORIG[k].n}</option>`).join("")}</select></label><label class="inl">Nº / cliente <input data-pf="cli" value="${E_(op.cli||"")}" style="width:140px;text-align:left"></label></div>
+ <div class="bar"><label class="inl">Data <input type="date" data-pf="d" value="${op.d||""}" style="width:140px;text-align:left"></label><label class="inl">Origem <select data-pf="o">${ORIGK.map(k=>`<option value="${k}" ${op.o==k?"selected":""}>${ORIG[k].n}</option>`).join("")}</select></label><span class="inl"><label for="pcli" style="margin:0">Nº / cliente</label> <span class="ps"><input id="pcli" data-pf="cli" autocomplete="off" placeholder="Nome ou lugar" value="${E_(op.cli||"")}" style="width:220px;text-align:left"><div class="psl" id="pclil" hidden></div></span></span></div>
  <h2 style="margin-top:8px">O que o cliente comprou</h2>${it||'<p class="note">Nenhum item ainda.</p>'}<button class="btn" data-pa="addit">+ item</button>
  <h2 style="margin-top:14px">Embalagens adicionais (sacola, garfo, etc.)</h2>${em||'<p class="note">Nenhuma embalagem extra.</p>'}<button class="btn" data-pa="addem">+ embalagem extra</button>
  <datalist id="dlpe">${S.emb.map(x=>`<option value="${E_(x.n)}">`).join("")}</datalist>
  <h2 style="margin-top:14px">Valores do pedido (R$)</h2>
- ${[["Cartão / online:",["ci","on"]],["Pix / dinheiro:",["pi","ps","di"]]].map(([t,ks])=>`<div class="bar" style="align-items:center"><span style="min-width:112px">${t}</span>${ks.map(k=>`<button class="btn ${c.fk==k?"on":""}" data-pa="fp" data-v="${k}">${fpNm(op,k)}${k=="ci"||k=="on"?" · "+fpTx(op,k).toLocaleString("pt-BR",{minimumFractionDigits:2})+"%":""}</button>`).join("")}</div>`).join("")}<p class="note" id="pedCx" style="margin-top:2px">${pedCxH(op)}</p>
+ ${[["Cartão / online:",["ci","on"]],["Boleto:",["bo"]],["Pix / dinheiro:",["pi","ps","di"]]].map(([t,ks])=>`<div class="bar" style="align-items:center"><span style="min-width:112px">${t}</span>${ks.map(k=>`<button class="btn ${c.fk==k?"on":""}" data-pa="fp" data-v="${k}">${fpNm(op,k)}${k=="ci"||k=="on"?" · "+fpTx(op,k).toLocaleString("pt-BR",{minimumFractionDigits:2})+"%":k=="bo"?" · "+R(BOL_TX):""}</button>`).join("")}</div>`).join("")}<p class="note" id="pedCx" style="margin-top:2px">${pedCxH(op)}</p>
  <div class="bar"><label class="inl">Valor bruto dos itens ${ina("br",op.br,c.au)}</label><label class="inl">Desconto da loja <input data-pf="dc" value="${String(op.dc??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Cupom <input data-pf="cp" value="${String(op.cp??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Campanha inteligente <input data-pf="cm" value="${String(op.cm??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Frete pago pelo cliente <input data-pf="fc" value="${String(op.fc??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label><label class="inl">Valor cobrado ${ina("co",op.co,c.cob)}</label><label class="inl">Frete pago pela loja <input data-pf="fr" value="${String(op.fr??"").replace(".",",")}" inputmode="decimal" style="width:84px"></label>
  ${c.mk?`<label class="inl">Comissão ${CH[c.ch].n} ${ina("tc",op.tc,c.com)}</label><label class="inl">Taxa de pagamento ${ina("tp",op.tp,c.pag)}</label>`:`<label class="inl">Taxa de pagamento ${ina("tp",op.tp,c.pag)}</label>`}</div>
- <p class="note">Os campos já vêm preenchidos pelo app: bruto = preço dos itens no canal; cobrado = bruto − desconto − cupom − campanha + frete pago pelo cliente; comissão, pagamento online e imposto = as de Configurações, cada uma separada (como no extrato do iFood). Se o real for diferente, digite por cima (o campo fica com borda colorida); apague para voltar ao automático. A taxa segue a forma de pagamento escolhida (cartão Infinity Pay ou online); Pix e dinheiro ficam sem taxa. O frete pago pela loja (motoboy) pode ser preenchido depois: não muda o valor cobrado, só o lucro.</p>
+ <p class="note">Os campos já vêm preenchidos pelo app: bruto = preço dos itens no canal; cobrado = bruto − desconto − cupom − campanha + frete pago pelo cliente; comissão, pagamento online e imposto = as de Configurações, cada uma separada (como no extrato do iFood). Se o real for diferente, digite por cima (o campo fica com borda colorida); apague para voltar ao automático. A taxa segue a forma de pagamento escolhida (cartão Infinity Pay ou online); boleto cobra ${R(BOL_TX)} fixos por pedido; Pix e dinheiro ficam sem taxa. O frete pago pela loja (motoboy) pode ser preenchido depois: não muda o valor cobrado, só o lucro.</p>
  <div id="pedRes">${pedResH(op,c)}</div>
  <div class="bar" style="margin-top:8px"><button class="btn" data-pa="close">Fechar</button><button class="btn" data-pa="del" data-id="${op.id}">Excluir pedido</button></div></div>`}
+function pedClis(id){const M={};(S.ped||[]).forEach(o=>{const n=String(o.cli||"").trim().replace(/\s+/g," ");if(o.id==id||!/[a-zà-ú]{2}/i.test(n))return;const k=nzs(n)||n,x=M[k]||(M[k]={n,q:0,d:""});x.q++;if(pdt(o)>=x.d){x.d=pdt(o);x.n=n}});return Object.values(M).sort((a,b)=>b.q-a.q||a.n.localeCompare(b.n,"pt-BR")).slice(0,500).map(x=>x.n)}
 function pedLive(t){
  const op=(S.ped||[]).find(x=>x.id==po);if(!op)return;prep();const X=pedX(),c=pcalc(op),q=id=>document.getElementById(id);
  [["br",op.br,c.au],["co",op.co,c.cob],["tc",op.tc,c.com],["tp",op.tp,c.pag]].forEach(([k,ov,auto])=>{const el=v8.querySelector(`input[data-pf="${k}"]`);if(!el||(el!==t&&document.activeElement===el))return;const set=ov!=null&&ov!=="";el.value=fvl(ov,auto);el.style.borderColor=set?"var(--ac)":"";el.title=set?"Valor digitado por você. Apague para voltar ao automático.":"Automático"});
@@ -521,6 +523,17 @@ v8.addEventListener("keydown",e=>{const t=ps(e);if(!t)return;const b=bx(t),a=[..
  if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(b.hidden)show(t,"");else hi(b,k+(e.key=="ArrowDown"?1:-1))}
  else if(e.key=="Enter"||(e.key=="Tab"&&t._q&&t.value.trim())){if(!b.hidden&&a[k]){e.preventDefault();pick(t,a[k].dataset.pid)}}
  else if(e.key=="Escape"){shut(t);t.select()}})}
+{const cl=e=>e.target.id=="pcli"?e.target:null,bx=()=>document.getElementById("pclil"),
+ show=t=>{const b=bx(),w=t.value.split(/\s+/).map(nzs).filter(Boolean),L=pedClis(po).map(n=>({n,k:n.split(/\s+/).map(nzs)})).filter(x=>w.every(y=>x.k.some(z=>z.includes(y)))).sort((a,c)=>w.length?c.k.some(z=>z.startsWith(w[0]))-a.k.some(z=>z.startsWith(w[0])):0).slice(0,40);b.innerHTML=L.map(x=>`<div class="pso" data-pcl="${E_(x.n)}">${E_(x.n)}</div>`).join("");b.hidden=!L.length},
+ pick=n=>{const o=(S.ped||[]).find(x=>x.id==po),t=document.getElementById("pcli");if(!o||!t)return;o.cli=t.value=n;bx().hidden=true;save();pedLive(t)};
+v8.addEventListener("focusin",e=>{const t=cl(e);if(t)show(t)});
+v8.addEventListener("focusout",e=>{if(cl(e)&&bx())bx().hidden=true});
+v8.addEventListener("input",e=>{const t=cl(e);if(t)show(t)});
+v8.addEventListener("click",e=>{const p=e.target.closest("[data-pcl]");if(p)return pick(p.dataset.pcl);const t=cl(e);if(t&&bx().hidden)show(t)});
+v8.addEventListener("keydown",e=>{if(!cl(e))return;const b=bx(),a=[...b.children],k=a.findIndex(x=>x.classList.contains("on"));
+ if((e.key=="ArrowDown"||e.key=="ArrowUp")&&a.length&&!b.hidden){e.preventDefault();const j=(k+(e.key=="ArrowDown"?1:k<0?0:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle("on",i==j));a[j].scrollIntoView({block:"nearest"})}
+ else if(e.key=="Enter"){if(!b.hidden&&a[k]){e.preventDefault();pick(a[k].dataset.pcl)}else b.hidden=true}
+ else if(e.key=="Escape")b.hidden=true})}
 let cid=null,cbq="";
 const isCb=f=>f&&f.cb;
 const sepP=(c,ch)=>{const p=c.pr[ch]??(ch=="D"?c.pr.B:null);return p!=null&&p>0?p:(()=>{const o=calc(c,ch).id;return isFinite(o)?o:0})()};
