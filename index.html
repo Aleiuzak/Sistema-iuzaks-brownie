@@ -425,19 +425,20 @@ const FP={ci:"Infinity Pay",on:"Online",pi:"Pix Infinity Pay",ps:"Pix Sicredi",d
 const fpMk=o=>CH[ORIG[o.o]?ORIG[o.o].ch:"B"].t=="m",fpOf=o=>FP[o.fp]?o.fp:o.po===false?"":fpMk(o)?"on":"ci";
 const fpTx=(o,k)=>{const c=S.cfg.c,ch=ORIG[o.o]?ORIG[o.o].ch:"B",mk=CH[ch].t=="m";return k=="ci"?+(mk?c.B:c[ch]).car||0:k=="on"?+(mk?c[ch]:c.I).pag||0:0};
 const fpNm=(o,k)=>k=="on"?"Online ("+(fpMk(o)?CH[ORIG[o.o].ch].n:"iFood")+")":FP[k];
-const cxLin=k=>{const L=cxInit().rows.in,w=k=="ps"?"pix":k=="di"?"dinheiro":"";return w?L.find(r=>r.id=="ci_"+w)||L.find(r=>nzs(r.n)==w)||null:null};
-const cxVai=o=>["ps","di"].includes(fpOf(o))&&/^\d{4}-\d{2}-\d{2}$/.test(pdt(o))&&pdt(o)>=CX_DESDE&&o.pg!="p";
+const cxLin=k=>{const L=cxInit().rows.in,w=k=="ps"?"pix":k=="di"?"dinheiro":k=="bo"?"boletos":"";return w?L.find(r=>r.id=="ci_"+w)||L.find(r=>nzs(r.n)==w)||null:null};
+const cxLtx=()=>{const L=cxInit().rows.out.flatMap(g=>g.ln);return L.find(l=>l.id=="cl_bancocartoes_taxasdeboletos")||L.find(l=>["taxasdeboletos","taxadeboletos","taxasboletos","taxaboletos","taxadeboleto","taxaboleto"].includes(nzs(l.n)))||null};
+const cxD=o=>/^\d{4}-\d{2}-\d{2}$/.test(o.pgd||"")?o.pgd:pdt(o);
+const cxVai=o=>["ps","di","bo"].includes(fpOf(o))&&/^\d{4}-\d{2}-\d{2}$/.test(cxD(o))&&cxD(o)>=CX_DESDE&&o.pg!="p";
 var cxA=null;
-function cxAuto(){if(cxA)return cxA;const A={};prep();(S.ped||[]).forEach(o=>{if(!cxVai(o))return;const r=cxLin(fpOf(o));if(!r)return;if(o.vc==null)o.vc=Math.round(pcalc(o).cob*100)/100;if(!(o.vc>0))return;const k=pdt(o).slice(0,7),d=+pdt(o).slice(8),M=A[k]||(A[k]={}),a=M[r.id]||(M[r.id]={});a[d]=Math.round(((a[d]||0)+o.vc)*100)/100});return cxA=A}
+function cxAuto(){if(cxA)return cxA;const A={};prep();(S.ped||[]).forEach(o=>{if(!cxVai(o))return;const r=cxLin(fpOf(o));if(!r)return;const bo=fpOf(o)=="bo";if(o.vc==null||(bo&&o.vt==null)){const c=pcalc(o);if(o.vc==null)o.vc=Math.round(c.cob*100)/100;if(bo)o.vt=Math.round(c.pag*100)/100}if(!(o.vc>0))return;const k=cxD(o).slice(0,7),d=+cxD(o).slice(8),M=A[k]||(A[k]={}),ad=(id,n)=>{const a=M[id]||(M[id]={});a[d]=Math.round(((a[d]||0)+n)*100)/100};ad(r.id,o.vc);if(bo&&o.vt>0){const t=cxLtx();if(t)ad(t.id,o.vt)}});return cxA=A}
 function cxV(k){const v=(cxInit().m[k]||{}).v||{},A=cxAuto()[k];if(!A)return v;const o=Object.assign({},v);Object.entries(A).forEach(([id,ds])=>{const x=Object.assign({},v[id]);Object.entries(ds).forEach(([d,n])=>x[d]=Math.round(((+x[d]||0)+n)*100)/100);o[id]=x});return o}
-const pedCxH=o=>{const k=fpOf(o),dia=pdt(o).split("-").reverse().join("/"),w=(t,c)=>`<span style="color:var(--${c})">${t}</span>`;
+const pedCxH=o=>{const k=fpOf(o),dia=cxD(o).split("-").reverse().join("/"),w=(t,c)=>`<span style="color:var(--${c})">${t}</span>`;
  if(!k)return pdt(o)>=CX_DESDE?w("Escolha Boleto, Pix Infinity Pay, Pix Sicredi ou Dinheiro para o app saber se este pedido entra no Fluxo de caixa.","wa"):"Pedido antigo, lançado como Pix ou dinheiro.";
- if(k=="bo")return "Não entra sozinho no Fluxo de caixa: quando o boleto cair, lance o valor em Boletos e os "+R(BOL_TX)+" em Taxas de boletos.";
- if(k!="ps"&&k!="di")return "Não entra sozinho no Fluxo de caixa: você lança no repasse.";
- if(pdt(o)<CX_DESDE)return "Data anterior a 23/12/2026: não entra no Fluxo de caixa, porque já está lançado lá.";
- const r=cxLin(k);if(!r)return w("Não achei a linha "+(k=="ps"?"PIX":"Dinheiro")+" nas Entradas do Fluxo de caixa.","er");
- if(o.pg=="p")return w("Entra sozinho no Fluxo de caixa ("+E_(r.n)+", dia "+dia+") quando você marcar como Pago.","wa");
- cxAuto();return o.vc>0?w("✓ No Fluxo de caixa: "+R(o.vc)+" em "+E_(r.n)+", dia "+dia+".","ok"):"Pago, mas ainda sem valor. Coloque o produto ou o valor cobrado."};
+ if(!["ps","di","bo"].includes(k))return "Não entra sozinho no Fluxo de caixa: você lança no repasse.";
+ if(o.pg!="p"&&cxD(o)<CX_DESDE)return "Data anterior a 23/12/2026: não entra no Fluxo de caixa, porque já está lançado lá.";
+ const r=cxLin(k);if(!r)return w("Não achei a linha "+(k=="ps"?"PIX":k=="bo"?"Boletos":"Dinheiro")+" nas Entradas do Fluxo de caixa.","er");
+ if(o.pg=="p")return w("Entra sozinho no Fluxo de caixa ("+E_(r.n)+") no dia em que você marcar como Pago.","wa");
+ cxAuto();return o.vc>0?w("✓ No Fluxo de caixa: "+R(o.vc)+" em "+E_(r.n)+(k=="bo"&&o.vt>0?cxLtx()?" e a taxa de "+R(o.vt)+" em "+E_(cxLtx().n):" (não achei a linha Taxas de boletos nas Saídas: a taxa não entrou)":"")+", dia "+dia+".","ok"):"Pago, mas ainda sem valor. Coloque o produto ou o valor cobrado."};
 function pcalc(o){
  const ch=ORIG[o.o]?ORIG[o.o].ch:"B",x=S.cfg.c[ch],mk=CH[ch].t=="m";let au=0,cp=0,ce=0,sem=0;
  (o.it||[]).forEach(l=>{const f=fmap[l.id];if(!f)return;const q=+l.q||0,k=lcost(l);au+=q*pxo(f,ch);cp+=k.ing+k.emb;if(!pxo(f,ch))sem+=q});
@@ -465,7 +466,7 @@ function pedEdH(op){
  const it=(op.it||[]).map((l,i)=>`<div class="ln"><div class="ps"><input data-ps="${i}" value="${fmap[l.id]?E_(fmap[l.id].n):""}" placeholder="Digite para buscar o produto…" autocomplete="off" autocorrect="off" spellcheck="false" role="combobox" aria-expanded="false" aria-label="Produto"><div class="psl" role="listbox" hidden></div></div><input data-pit="${i}" data-pk="q" value="${l.q||""}" inputmode="decimal"><span class="u" data-lnu="it">${inf[0][i]}</span><button class="btn" data-pa="rmit" data-i="${i}">×</button></div><div data-sbx="${i}">${sbH(op,l,i)}</div>`).join("");
  const em=(op.em||[]).map((l,i)=>{const e=emap[l.n];return `<div class="ln"><input list="dlpe" data-pem="${i}" data-pk="n" value="${E_(l.n)}" ${e||!l.n?"":'style="border-color:var(--er)"'}><input data-pem="${i}" data-pk="q" value="${l.q||""}" inputmode="decimal"><span class="u" data-lnu="em">${inf[1][i]}</span><button class="btn" data-pa="rmem" data-i="${i}">×</button></div>`}).join("");
  return `<div class="box" style="margin-top:12px" id="pedBox"><h2>Pedido de ${op.d?op.d.split("-").reverse().join("/"):"–"} · ${oic(op.o)}${ORIG[op.o].n} ${pstB(op)} ${pgB(op)}</h2>
- <div class="bar"><label class="inl">Data <input type="date" data-pf="d" value="${op.d||""}" style="width:140px;text-align:left"></label><label class="inl">Origem <select data-pf="o">${ORIGK.map(k=>`<option value="${k}" ${op.o==k?"selected":""}>${ORIG[k].n}</option>`).join("")}</select></label><span class="inl"><label for="pcli" style="margin:0">Nº / cliente</label> <span class="ps"><input id="pcli" data-pf="cli" autocomplete="off" placeholder="Nome ou lugar" value="${E_(op.cli||"")}" style="width:220px;text-align:left"><div class="psl" id="pclil" hidden></div></span></span></div>
+ <div class="bar"><label class="inl">Data <input type="date" data-pf="d" value="${op.d||""}" style="width:140px;text-align:left"></label>${op.pg!="p"?`<label class="inl">Pago em <input type="date" data-pf="pgd" value="${cxD(op)}" title="Dia em que o pagamento entra no Fluxo de caixa" style="width:140px;text-align:left"></label>`:""}<label class="inl">Origem <select data-pf="o">${ORIGK.map(k=>`<option value="${k}" ${op.o==k?"selected":""}>${ORIG[k].n}</option>`).join("")}</select></label><span class="inl"><label for="pcli" style="margin:0">Nº / cliente</label> <span class="ps"><input id="pcli" data-pf="cli" autocomplete="off" placeholder="Nome ou lugar" value="${E_(op.cli||"")}" style="width:220px;text-align:left"><div class="psl" id="pclil" hidden></div></span></span></div>
  <h2 style="margin-top:8px">O que o cliente comprou</h2>${it||'<p class="note">Nenhum item ainda.</p>'}<button class="btn" data-pa="addit">+ item</button>
  <h2 style="margin-top:14px">Embalagens adicionais (sacola, garfo, etc.)</h2>${em||'<p class="note">Nenhuma embalagem extra.</p>'}<button class="btn" data-pa="addem">+ embalagem extra</button>
  <datalist id="dlpe">${S.emb.map(x=>`<option value="${E_(x.n)}">`).join("")}</datalist>
@@ -484,13 +485,13 @@ function pedLive(t){
  if(q("pedCx"))q("pedCx").innerHTML=pedCxH(op);if(q("pedRes"))q("pedRes").innerHTML=pedResH(op,c);if(q("pedTop"))q("pedTop").innerHTML=pedTopH(X);if(q("pedList"))q("pedList").innerHTML=pedListH(X)}
 function pedCh(e){const t=e.target,d=t.dataset;if(d.pf===undefined&&d.pit===undefined&&d.pem===undefined)return false;
  const o=(S.ped||[]).find(x=>x.id==po);if(!o)return true;let full=false;
- if(d.pf!==undefined){const k=d.pf;if(k=="d"||k=="o"||k=="cli"){o[k]=t.value;if(k=="d"&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){pyr=+t.value.slice(0,4);pmi=+t.value.slice(5,7)-1}full=k!="cli"}else{const raw=String(t.value).trim();o[k]=raw===""?null:nm(raw);if(o[k]!=null&&(k=="tp"||k=="tc"||k=="br"||k=="co")){const sv=o[k];o[k]=null;const cc=pcalc(o),au={br:cc.au,co:cc.cob,tc:cc.com,tp:cc.pag}[k];if(Math.abs(au-sv)>=0.005)o[k]=sv}if(["br","co","dc","cp","cm","fc"].includes(k)){o.tc=null;o.tp=null}}}
+ if(d.pf!==undefined){const k=d.pf;if(k=="d"||k=="o"||k=="cli"||k=="pgd"){o[k]=t.value;if(k=="d"&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)){pyr=+t.value.slice(0,4);pmi=+t.value.slice(5,7)-1}full=k!="cli"}else{const raw=String(t.value).trim();o[k]=raw===""?null:nm(raw);if(o[k]!=null&&(k=="tp"||k=="tc"||k=="br"||k=="co")){const sv=o[k];o[k]=null;const cc=pcalc(o),au={br:cc.au,co:cc.cob,tc:cc.com,tp:cc.pag}[k];if(Math.abs(au-sv)>=0.005)o[k]=sv}if(["br","co","dc","cp","cm","fc"].includes(k)){o.tc=null;o.tp=null}}}
  else if(d.pit!==undefined){const l=o.it[+d.pit];if(l){if(d.pk=="id")l.id=+t.value||0;else l.q=nm(t.value)}o.tc=null;o.tp=null}
  else{const l=o.em[+d.pem];if(l){if(d.pk=="n")l.n=t.value;else l.q=nm(t.value)}}
- o.vc=null;cxA=null;cxAuto();save();if(full)ctrl();else pedLive(t);return true}
+ o.vc=null;o.vt=null;cxA=null;cxAuto();save();if(full)ctrl();else pedLive(t);return true}
 function pedCk(e){const b=e.target.closest("[data-pa]");if(!b)return false;const d=b.dataset;S.ped=S.ped||[];const o=S.ped.find(x=>x.id==po);
  if(d.pa=="new"){S.pn=(S.pn||0)+1;const dt=document.getElementById("pnd").value||dstr(),or=document.getElementById("pno").value||"B",n={id:S.pn,st:"p",pg:"p",d:dt,o:or,cli:"",it:[{id:0,q:1}],em:[],br:null,dc:null,cp:null,cm:null,fc:null,fr:null,co:null,tc:null,tp:null,ta:null};S.ped.push(n);po=n.id}
- else if(d.pa=="pg"){const x=S.ped.find(x=>x.id==+d.id);if(x)x.pg=x.pg=="p"?"c":"p"}
+ else if(d.pa=="pg"){const x=S.ped.find(x=>x.id==+d.id);if(x){x.pg=x.pg=="p"?"c":"p";x.pgd=x.pg=="p"?null:dstr()}}
  else if(d.pa=="st"){const x=S.ped.find(x=>x.id==+d.id);if(x)x.st=pst(x)=="p"?"c":"p"}
  else if(d.pa=="open")po=+d.id;else if(d.pa=="close")po=null;
  else if(d.pa=="del"){S.ped=S.ped.filter(x=>x.id!=+d.id);po=null}
@@ -499,7 +500,7 @@ function pedCk(e){const b=e.target.closest("[data-pa]");if(!b)return false;const
  else if((d.pa=="sba"||d.pa=="sbm")&&o){const l=o.it[+d.i],z=l&&sbNow(l),v=+d.v;if(!z||(d.pa=="sba"&&z.have>=z.need))return true;const a=l.sb=(l.sb||[]).filter(x=>fmap[x[0]]&&x[1]>0),x=a.find(x=>x[0]==v);if(d.pa=="sba"){const st=Math.min(1,+(z.need-z.have).toFixed(3));if(x)x[1]=+(x[1]+st).toFixed(3);else a.push([v,st])}else if(x){x[1]=+(x[1]-1).toFixed(3);if(!(x[1]>0))a.splice(a.indexOf(x),1)}if(!a.length)delete l.sb;save();pedLive(null);return true}
  else if(d.pa=="rmit"&&o)o.it.splice(+d.i,1);else if(d.pa=="rmem"&&o)o.em.splice(+d.i,1);
  else return true;
- {const x=S.ped.find(x=>x.id==(d.id?+d.id:po));if(x&&d.pa!="open"&&d.pa!="st")x.vc=null;cxA=null;cxAuto()}
+ {const x=S.ped.find(x=>x.id==(d.id?+d.id:po));if(x&&d.pa!="open"&&d.pa!="st")x.vc=x.vt=null;cxA=null;cxAuto()}
  save();ctrl();if(d.pa=="addit"){const a=v8.querySelectorAll("[data-ps]"),u=a[a.length-1];if(u)u.focus()}return true}
 function pedTopH(X){
  const {yl,L,T,lbl}=X,ms=MES.map((_,m)=>pagg(yl.filter(o=>+pdt(o).slice(5,7)-1==m))),Y=pagg(yl),mrow=(n,fn,fm)=>`<tr><td>${n}</td>${[...ms,Y].map(t=>`<td>${t.n?fm(fn(t)):"–"}</td>`).join("")}</tr>`;
@@ -530,7 +531,7 @@ v8.onclick=e=>{const b=e.target.closest("[data-pmi]");if(b){pmi=+b.dataset.pmi;r
  hi=(b,k)=>{const a=[...b.querySelectorAll("[data-pid]")];if(!a.length)return;k=(k+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle("on",i==k));const x=a[k];if(x.offsetTop<b.scrollTop)b.scrollTop=x.offsetTop-4;else if(x.offsetTop+x.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=x.offsetTop+x.offsetHeight-b.clientHeight+4},
  show=(t,q)=>{const b=bx(t),l=it(t),w=String(q).split(/\s+/).map(nzs).filter(Boolean),L=S.f.filter(x=>x.tp=="p").map(f=>({f,k:nzs(f.n)})).filter(x=>w.every(y=>x.k.includes(y)));if(w.length){L.forEach(x=>{const p=x.f.n.split(/[^\p{L}\p{N}]+/u).map(nzs).filter(Boolean);x.s=x.k.startsWith(w[0])?.5:0;w.forEach(y=>{let i=p.indexOf(y);if(i>=0)x.s+=.2;else i=p.findIndex(z=>z.startsWith(y));if(i>=0){x.s++;p.splice(i,1)}})});L.sort((a,c)=>c.s-a.s)}
   b.innerHTML=L.length?L.map(x=>`<div class="pso" role="option" data-pid="${x.f.id}">${E_(x.f.n)}</div>`).join(""):'<div class="pso nx">Nenhum produto com esse nome.</div>';b.hidden=false;b.scrollTop=0;t.setAttribute("aria-expanded","true");hi(b,w.length?0:Math.max(0,L.findIndex(x=>l&&x.f.id==l.id)))},
- pick=(t,id)=>{const o=(S.ped||[]).find(x=>x.id==po),l=it(t);if(!l)return;if(l.id!=+id){l.id=+id;delete l.sb;o.tc=null;o.tp=null;o.vc=null;cxA=null;cxAuto();save();pedLive(t)}shut(t);const q=v8.querySelector(`input[data-pit="${t.dataset.ps}"][data-pk="q"]`);if(q){q.focus();q.select()}};
+ pick=(t,id)=>{const o=(S.ped||[]).find(x=>x.id==po),l=it(t);if(!l)return;if(l.id!=+id){l.id=+id;delete l.sb;o.tc=null;o.tp=null;o.vc=null;o.vt=null;cxA=null;cxAuto();save();pedLive(t)}shut(t);const q=v8.querySelector(`input[data-pit="${t.dataset.ps}"][data-pk="q"]`);if(q){q.focus();q.select()}};
 v8.addEventListener("focusin",e=>{const t=ps(e);if(t){t.select();show(t,"")}});
 v8.addEventListener("focusout",e=>{const t=ps(e);if(t)shut(t)});
 v8.addEventListener("input",e=>{const t=ps(e);if(t){t._q=1;show(t,t.value)}});
@@ -778,7 +779,7 @@ function caixa(){
  <div class="bar"><b>Lançar:</b><select id="xl">${opts}</select><label class="inl">Dia <input id="xd" value="${cxd}" size="2" inputmode="numeric"></label><label class="inl">Valor <input id="xval" size="9" inputmode="decimal" placeholder="0,00"></label><button class="btn" data-xlan="1">Lançar (soma na célula)</button><button class="btn ${cxedit?"on":""}" data-xedit="1">${cxedit?"Concluir edição da estrutura":"Editar estrutura (tirar/adicionar tópicos)"}</button></div>
  ${cxedit?`<div class="bar"><button class="btn" data-xgrp="1">+ Novo grupo de saídas</button><button class="btn" data-xreset="1">${cxd2?"Confirmar: voltar à estrutura original?":"Restaurar estrutura original"}</button></div>`:""}
  <div class="wrap fl cx"><table><tr><th>Fluxo de caixa ${MES[cxm-1]} ${cxy}</th>${dh}<th>Mês</th></tr>${body}</table></div>
- <p class="note">Lance as entradas e saídas dia a dia, como na planilha. O saldo inicial do mês vem do saldo final do mês anterior (digite no dia 1 para fixar). O DRE puxa daqui os totais do mês: a receita bruta é o total de Entradas e cada linha de custo entra na linha de mesmo nome do DRE. Desde 23/12/2026, pedidos pagos em Pix Sicredi ou dinheiro no Controle de pedidos entram sozinhos em PIX e Dinheiro, no dia do pedido (células com a barrinha rosa). Se corrigir uma dessas células, digite o total do dia. Toque no + ao lado de um tópico para criar uma linha nova: ela entra sozinha no DRE e nos cálculos.</p>`}
+ <p class="note">Lance as entradas e saídas dia a dia, como na planilha. O saldo inicial do mês vem do saldo final do mês anterior (digite no dia 1 para fixar). O DRE puxa daqui os totais do mês: a receita bruta é o total de Entradas e cada linha de custo entra na linha de mesmo nome do DRE. Desde 23/12/2026, pedidos pagos em Pix Sicredi ou dinheiro no Controle de pedidos entram sozinhos em PIX e Dinheiro, no dia em que você marcou como Pago (células com a barrinha rosa). Boleto pago também: o valor entra em Boletos e a taxa em Taxas de boletos. Se corrigir uma dessas células, digite o total do dia. Toque no + ao lado de um tópico para criar uma linha nova: ela entra sozinha no DRE e nos cálculos.</p>`}
 let cxd2=false,dragX=null,cxadd=null,cxerr="";
 function cxMove(a,b){const X=cxInit(),find=id=>{let i=X.rows.in.findIndex(x=>x.id==id);if(i>=0)return{t:"in",arr:X.rows.in,i};i=X.rows.out.findIndex(x=>x.id==id);if(i>=0)return{t:"g",arr:X.rows.out,i};for(const g of X.rows.out){i=g.ln.findIndex(x=>x.id==id);if(i>=0)return{t:"l",arr:g.ln,i,g}}return null};
  const s=find(a),t=find(b);if(!s||!t||a==b)return false;
